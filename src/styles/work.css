@@ -1,0 +1,323 @@
+.section.work {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(48px, 5.25vw, 76px);
+}
+.featured {
+  display: grid;
+  gap: 17px;
+  grid-template-columns: 1fr 1fr;
+}
+.feature {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color var(--fast);
+}
+.feature:hover {
+  border-color: var(--strong-line);
+}
+.feature-agentic {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 358px;
+}
+.agentic-art {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--art-bg);
+  background-image:
+    radial-gradient(ellipse at 50% 55%, var(--hero-glow), transparent 71%),
+    radial-gradient(var(--strong-line) 0.75px, transparent 0.9px);
+  background-size:
+    auto,
+    19px 19px;
+  border-right: 1px solid var(--line);
+  padding: clamp(16px, 2.2vw, 30px);
+}
+.art-caption,
+.art-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--quiet);
+  font: 0.67rem/1.4 var(--mono);
+  letter-spacing: 0.047em;
+  text-transform: uppercase;
+}
+.art-footer {
+  justify-content: start;
+}
+.agentic-map {
+  position: relative;
+  flex: 1;
+  min-height: 194px;
+  margin-block: 5px;
+  color: var(--accent);
+}
+.agentic-paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.72;
+}
+.diagram-node {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 8px 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--strong-line);
+  border-radius: 5px;
+  font: 0.7rem var(--mono);
+  white-space: nowrap;
+}
+.diagram-node.question {
+  top: 51%;
+  left: 15%;
+}
+.diagram-node.semantic {
+  top: 24%;
+  left: 50%;
+  color: var(--accent);
+}
+.diagram-node.lexical {
+  top: 78%;
+  left: 50%;
+  color: var(--lilac);
+}
+.diagram-node.cited {
+  top: 51%;
+  left: 85%;
+}
+.feature-body {
+  padding: clamp(21px, 3.2vw, 45px);
+}
+.feature-domain {
+  color: var(--accent);
+  margin-bottom: 13px;
+}
+.feature h3 {
+  font: 400 clamp(2.2rem, 3.65vw, 3.65rem)/0.97 var(--display);
+  letter-spacing: -0.01em;
+  max-width: 22ch;
+}
+.feature h3 a svg {
+  margin-left: 9px;
+  opacity: 0.75;
+}
+.feature h3 a:hover {
+  color: var(--accent);
+}
+.feature-agentic h3 {
+  font-size: clamp(2.5rem, 4.4vw, 4.4rem);
+}
+.feature-body > p:not(.eyebrow) {
+  color: var(--muted);
+  margin-top: 16px;
+  max-width: 48ch;
+}
+.feature-body .text-link {
+  margin-top: 12px;
+  color: var(--accent);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 17px;
+}
+.tags span {
+  font: 0.69rem/1.35 var(--mono);
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 4px;
+}
+.mini-art {
+  border-bottom: 1px solid var(--line);
+  padding: clamp(18px, 2.4vw, 32px) clamp(21px, 3.2vw, 45px);
+  min-height: 174px;
+}
+.clinical-art {
+  background: color-mix(in srgb, var(--surface), var(--lilac) 7%);
+}
+.language-art {
+  background: color-mix(in srgb, var(--surface), var(--accent) 6%);
+}
+.mini-measure {
+  display: grid;
+  grid-template-columns: 126px 1fr 48px;
+  align-items: center;
+  gap: 11px;
+  margin-top: 17px;
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+.mini-measure strong {
+  color: var(--lilac);
+  font: 1rem var(--mono);
+  text-align: right;
+}
+.mini-measure i {
+  height: 7px;
+  background: var(--line);
+}
+.mini-measure b {
+  display: block;
+  height: 100%;
+  background: var(--lilac);
+}
+.mini-measure:nth-child(3) b {
+  background: var(--accent);
+}
+.language-art-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+}
+.token-grid {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: auto auto;
+}
+.token-grid span {
+  color: var(--muted);
+  border: 1px solid var(--line);
+  text-align: center;
+  padding: 5px 8px;
+  font: 0.66rem var(--mono);
+}
+.language-art-metric {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+.language-art-metric strong {
+  font: 400 clamp(1.85rem, 4.8vw, 3.65rem)/1 var(--display);
+  color: var(--accent);
+}
+.language-art-metric span {
+  color: var(--muted);
+  font-size: 0.69rem;
+}
+.catalogue {
+  margin-top: clamp(66px, 8vw, 110px);
+}
+.catalogue-title {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 23px;
+}
+.catalogue-title h3 {
+  font: 400 clamp(2.4rem, 5vw, 4.3rem)/1 var(--display);
+}
+.catalogue-title > svg,
+.project-index svg {
+  color: var(--accent);
+}
+.catalogue-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, auto);
+  gap: 13px;
+}
+.search,
+.select-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--strong-line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  gap: 11px;
+  padding: 0 13px;
+  min-height: 49px;
+}
+.search:focus-within,
+.select-wrap:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.search input,
+.select-wrap select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  min-height: 46px;
+  color: var(--text);
+}
+.search input::placeholder,
+.assistant-form input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search button {
+  width: 33px;
+  height: 33px;
+}
+.select-wrap select option {
+  background: var(--surface);
+}
+.select-wrap span {
+  font-size: 0.73rem;
+}
+.result-count {
+  margin-block: 20px 11px;
+}
+.project-index {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.project-index li {
+  border-bottom: 1px solid var(--line);
+}
+.project-index a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, auto) 23px;
+  align-items: center;
+  gap: 22px;
+  padding: 16px 6px;
+}
+.project-index a:hover {
+  background: var(--surface);
+}
+.project-index a > span:first-child {
+  display: grid;
+  gap: 3px;
+}
+.project-index strong {
+  font-weight: 800;
+  line-height: 1.4;
+}
+.index-summary {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.index-domain {
+  color: var(--quiet);
+  font: 0.71rem var(--mono);
+  text-align: right;
+}
+.empty-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding-block: 30px;
+}

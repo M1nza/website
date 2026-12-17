@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Minza Sadiq is an AI engineering intern and MSc Data Science graduate in Dubai. Explore work in agentic AI, retrieval, explainable machine learning and NLP."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Minza Sadiq · Intelligence, engineered." />
+    <meta
+      property="og:description"
+      content="AI engineering, data science and machine learning. Projects and research by Minza Sadiq, Dubai."
+    />
+    <meta
+      property="og:image:alt"
+      content="Minza Sadiq — Intelligence, engineered. Jade data contours on an ink background."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Minza Sadiq · Intelligence, engineered." />
+    <meta
+      name="twitter:description"
+      content="AI engineering, data science and machine learning. Projects and research by Minza Sadiq, Dubai."
+    />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <title>Minza Sadiq — AI Engineering &amp; Data Science</title>
+    <!-- portfolio-metadata -->
+    <script>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem('minza-theme');
+        } catch {}
+        document.documentElement.dataset.theme =
+          theme === 'light' || theme === 'dark'
+            ? theme
+            : matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"><!-- portfolio-ssg --></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
