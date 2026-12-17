@@ -14,6 +14,7 @@ const htmlPath = resolve(output, 'index.html');
 const html = await readFile(htmlPath, 'utf8');
 const files = [
   profile.resume,
+  profile.resume ? profile.resumePreview?.path : undefined,
   'images/social-preview.png',
   'images/intelligence-atlas.webp',
   ...Object.values(profile.projectLinks).map((link) => link?.image?.path),

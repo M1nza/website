@@ -52,7 +52,7 @@ With the dev server running, `node scripts/visual-review.mjs` captures desktop a
 
 1. Create or choose the GitHub repository you want to publish. Use `USERNAME.github.io` for an account root site or another repository name for a project site.
 2. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. Confirm Pages is enabled for the repository and plan.
-3. Push the portfolio source, lockfile, `public/` and `.github/workflows/pages.yml` to the default branch. Keep the two original private source PDFs out of Git. They are already ignored.
+3. Push the portfolio source, lockfile, `public/` and `.github/workflows/pages.yml` to the default branch. The owner-approved public résumé lives under `public/documents/`. Source PDFs in the project root are ignored.
 4. In **Actions → GitHub Pages**, confirm the workflow runs, or use **Run workflow** on the default branch. Approve the `github-pages` environment if the repository requires reviewers.
 5. Open the deployment URL shown in the workflow. Test a direct case study hash, résumé download and theme change there.
 
@@ -70,10 +70,10 @@ The workflow takes the base path and canonical URL from `configure-pages`, runs 
 | `src/features/`           | Case studies, assistant, routing, dialogs, résumé, theme and validation                 |
 | `src/styles/`             | Design variables, layouts, responsive styles and reduced motion                         |
 | `src/prerender.tsx`       | Build-time HTML, SEO metadata and asset validation                                      |
-| `public/`                 | Branded assets, redacted public PDF and verified images                                 |
+| `public/`                 | Branded assets, public résumé and verified images                                       |
 | `tests/`                  | Unit, component, browser and accessibility checks                                       |
 
-Configure only owner-confirmed links in `profile.ts`. LinkedIn, GitHub and email come from the supplied materials. To replace the résumé, put a publishing-safe PDF in `public/documents/` and set `resume` to its path relative to `public/`, for example `documents/minza-sadiq-resume.pdf`. Leaving `resume` undefined presents the verified career summary.
+Configure only owner-confirmed links in `profile.ts`. LinkedIn, GitHub and email come from the supplied materials. To replace the résumé, put a publishing-safe PDF in `public/documents/` and set `resume` to its path relative to `public/`, for example `documents/MINZA_SADIQ_RESUME.pdf`. Set `resumePreview` to the matching image rendered from the PDF with its pixel dimensions, or remove that field to embed the PDF directly. Leaving `resume` undefined presents the verified career summary.
 
 Add a project by giving it a unique stable slug and adding the content schema fields. Keep IDs unchanged once shared. Configure its confirmed URLs under `projectLinks[slug]` using `repository` and/or `demo`. For an approved screenshot add an optimised image in `public/images/` and configure `image: { path: 'images/file.webp', alt: 'A description of what the screenshot shows' }`. Add matching technology names to the project or role before adding a skill to a group. The production build validates IDs, evidence coverage, link schemes and configured local assets.
 
@@ -81,8 +81,8 @@ Add a project by giving it a unique stable slug and adding the content schema fi
 
 The assistant searches the same structured content used by the site. It combines common question patterns with matching against project and technology terms, and attaches portfolio sources. It runs locally and keeps the latest 20 questions in session storage, if available. Clearing a conversation removes those questions. Broader questions outside the portfolio return a fallback. The assistant has no inference endpoint. Initial assets and lazily opened chunks are served by the same static host. The site does not install a service worker, so a feature opened for the first time may still need its local chunk to be fetched.
 
-Theme defaults to the operating system preference, with the visitor’s choice saved locally. The small head script applies it before initial rendering. Reduced motion disables smooth scrolling and nonessential animation. The PDF dialog provides an HTML summary and separate open and download actions for browsers with limited embedded PDF support.
+Theme defaults to the operating system preference, with the visitor’s choice saved locally. The small head script applies it before initial rendering. Reduced motion disables smooth scrolling and nonessential animation. The résumé dialog shows the document immediately and offers a career summary, an accessible native PDF view, and download of the same original file.
 
-The one-page public PDF is a redacted edition of the supplied résumé. The phone number and detailed Moro Hub materials were removed, then replaced with portfolio-approved scope where appropriate. The site and public PDF use the supplied brief’s current-role positioning. Confirm the internship end date with the owner because the source résumé lists December 2026. The site uses the brief’s August 2025 MSc start date. The supplied PDF lists September 2025. JAiD Solutions is shown with a confirmed start date and no end-date claim. Some project ownership splits are unspecified. The site describes the work without assigning sole credit where the source is unclear.
+The public PDF is the owner’s original résumé, with the contact details and dates as supplied. The website uses the brief’s current-role positioning and August 2025 MSc start date. The PDF lists December 2026 as the internship end date and September 2025 as the MSc start. JAiD Solutions is shown with a confirmed start date. Some project ownership splits are unspecified. The site describes the work without assigning sole credit where the source is unclear.
 
 Optional owner fields still open are the canonical production URL for manual builds, live project URLs and repositories, the company website, approved screenshots and availability. Obtain publishing permission before adding employer materials. Medical projects are research exhibits, and the document demonstration uses fictional records with scripted responses.

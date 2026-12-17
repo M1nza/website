@@ -14,6 +14,7 @@ export type Profile = {
   github?: string;
   email?: string;
   resume?: string;
+  resumePreview?: { path: string; width: number; height: number };
   siteUrl?: string;
   jaidWebsite?: string;
   availability?: string;
@@ -34,7 +35,8 @@ export const profile: Profile = {
   linkedIn: 'https://www.linkedin.com/in/minza-sadiq/',
   github: 'https://github.com/M1nza',
   email: 'minzasadique@gmail.com',
-  resume: 'documents/minza-sadiq-resume.pdf',
+  resume: 'documents/MINZA_SADIQ_RESUME.pdf',
+  resumePreview: { path: 'images/minza-sadiq-resume-preview.webp', width: 1191, height: 1684 },
   projectLinks: {},
 };
 

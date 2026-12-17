@@ -7,8 +7,17 @@ import { useTheme } from '../src/features/theme';
 describe('Resume controls', () => {
   it('provides both PDF actions when supplied', () => {
     render(<Resume />);
-    expect(screen.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('download');
-    expect(screen.getByRole('link', { name: 'Open PDF' })).toHaveAttribute('target', '_blank');
+    const pdf = '/documents/MINZA_SADIQ_RESUME.pdf';
+    const open = screen.getByRole('link', { name: 'Open PDF' });
+    const download = screen.getByRole('link', { name: 'Download PDF' });
+    expect(open).toHaveAttribute('target', '_blank');
+    expect(open).toHaveAttribute('href', pdf);
+    expect(download).toHaveAttribute('href', pdf);
+    expect(download).toHaveAttribute('download');
+    expect(screen.getByRole('img', { name: /original résumé/ })).toBeVisible();
+  });
+  it('embeds the PDF when a page preview has not been configured', () => {
+    render(<Resume person={{ ...profile, resumePreview: undefined }} />);
     expect(screen.getByTitle('Minza Sadiq résumé PDF')).toBeInTheDocument();
   });
   it('shows a verified HTML summary when a file is unavailable', () => {

@@ -312,15 +312,22 @@
 .resume-summary li span {
   color: var(--quiet);
 }
-.pdf-preview summary {
+.resume-summary-details summary {
   cursor: pointer;
   color: var(--accent);
   min-height: 44px;
   padding-block: 9px;
 }
-.pdf-preview iframe {
+.resume-page,
+.resume-frame {
   border: 1px solid var(--strong-line);
   width: 100%;
+}
+.resume-page {
+  display: block;
+  height: auto;
+}
+.resume-frame {
   height: min(60vh, 720px);
 }
 .assistant-dialog {

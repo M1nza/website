@@ -60,6 +60,17 @@ export function validateContent(person: Profile = profile) {
     errors.push('Invalid email address.');
   if (person.resume && !/^documents\/[a-zA-Z0-9][a-zA-Z0-9_.-]*\.pdf$/i.test(person.resume))
     errors.push('Resume must be a public documents PDF.');
+  if (person.resume && person.resumePreview) {
+    const { path, width, height } = person.resumePreview;
+    if (
+      !/^images\/[a-z0-9_-]+\.(?:webp|png|jpe?g|avif)$/i.test(path) ||
+      !Number.isInteger(width) ||
+      !Number.isInteger(height) ||
+      width < 1 ||
+      height < 1
+    )
+      errors.push('Resume preview must have a public image path and positive pixel dimensions.');
+  }
   for (const [id, links] of Object.entries(person.projectLinks)) {
     if (!ids.has(id)) errors.push(`Unknown project link ID ${id}.`);
     for (const url of [links?.repository, links?.demo])

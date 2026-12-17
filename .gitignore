@@ -6,6 +6,6 @@ playwright-report/
 artifacts/
 .env
 .env.local
-MINZA_SADIQ_CV.pdf
-MINZA_SADIQ_RESUME.pdf
+/MINZA_SADIQ_CV.pdf
+/MINZA_SADIQ_RESUME.pdf
 

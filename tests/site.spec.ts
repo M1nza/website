@@ -174,13 +174,19 @@ test('uses persisted themes and the local resume file', async ({ page, request }
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('link', { name: 'View résumé' }).click();
   const open = dialog(page).getByRole('link', { name: 'Open PDF' });
+  const preview = dialog(page).getByRole('img', { name: /original résumé/ });
+  await expect(preview).toBeVisible();
+  await expect
+    .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
   const pdf = await open.getAttribute('href');
+  expect(pdf).toMatch(/\/documents\/MINZA_SADIQ_RESUME\.pdf$/);
   const response = await request.get(pdf!);
   expect(response.headers()['content-type']).toContain('application/pdf');
   expect((await response.body()).subarray(0, 4).toString()).toBe('%PDF');
   const download = page.waitForEvent('download');
   await dialog(page).getByRole('link', { name: 'Download PDF' }).click();
-  expect((await download).suggestedFilename()).toBe('minza-sadiq-resume.pdf');
+  expect((await download).suggestedFilename()).toBe('MINZA_SADIQ_RESUME.pdf');
 });
 
 test('keyboard skip link, native modal containment and Escape', async ({ page }) => {
