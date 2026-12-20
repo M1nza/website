@@ -1,0 +1,128 @@
+{
+  "Anemia-Classification-Using-Hematological-Data-Palm-Images": {
+    "branch": "main",
+    "readmeSha": "cb6e386ea14bf6164f347a4bec69b6f28ba9bde8",
+    "description": "Academic comparison of anemia classification from hematology records and palm images using XGBoost, a CNN and fine-tuned ResNets.",
+    "paths": [
+      "tabular_models/Preprocess.ipynb",
+      "tabular_models/Models.ipynb",
+      "image_models/CNN_Base.ipynb",
+      "image_models/Resnet18_Finetuned.ipynb",
+      "image_models/Resnet50_Finetuned.ipynb",
+      "CLASSIFICATION OF ANEMIA USING PALM IMAGES AND HEMATOLOGICAL.pdf"
+    ]
+  },
+  "ANN-Optimized-with-PSO-for-Prediction": {
+    "branch": "main",
+    "readmeSha": "124f077fa46d4ba168ad26a51e693fe30cd8490c",
+    "description": "NumPy neural network trained with particle swarm optimisation for concrete strength regression, with architecture and optimisation experiments.",
+    "paths": ["F21BC_Group22.ipynb", "concrete_data.csv"]
+  },
+  "Async-API-Development": {
+    "branch": "main",
+    "readmeSha": "8cef19631d1acf3341bc67a69f7be7143933e250",
+    "description": "FastAPI background-job demo with JSON submission, in-memory status tracking and a polling Streamlit frontend.",
+    "paths": ["main.py", "app.py", "models.py"]
+  },
+  "AutoWeave": {
+    "branch": "main",
+    "readmeSha": "b91b56df37b8782e3a0bdc37081975a25714f02a",
+    "description": "Flutter screens and Django HTML templates for custom car design, material review and shop workflows.",
+    "paths": ["main.dart", "adddesigns.dart", "Expert/Expert home.html", "Shop/index.html"]
+  },
+  "Data-Cleaning-Visualization": {
+    "branch": "main",
+    "readmeSha": "fa8a1149c49ba731d52cf432862d6c165f51a30c",
+    "description": "Excel bike buyer analysis workbook with a cleaned worksheet, pivot summaries, slicers and a purchase-pattern dashboard.",
+    "paths": ["bikebuyer.xlsx"]
+  },
+  "Document-tracker-analytics": {
+    "branch": "main",
+    "readmeSha": "ae5232a90aa60f85b93a661d9dc195a9a1c5b399",
+    "description": "Python document engagement analytics with shared-reader recommendations, Matplotlib charts, Graphviz export, and CLI and Tkinter interfaces.",
+    "paths": ["F21_SC_CW2_Group20.py", "sample_tiny.json", "sample_small.json"]
+  },
+  "Explainable-ai-cardiovascular-risk-prediction": {
+    "branch": "main",
+    "readmeSha": "ad770046794522a91ce1a7a1ee8dadd947f76aa9",
+    "description": "MSc research on CAD diagnosis and heart failure mortality prediction using five model families, calibration, SHAP and LIME.",
+    "paths": ["final.ipynb", "augment.ipynb"]
+  },
+  "Intelligent-Invoice-Parser": {
+    "branch": "main",
+    "readmeSha": "feb8e47733df903df20dbfc8476a7caa439a2b4d",
+    "description": "Streamlit app extracting invoice numbers, German-formatted dates and euro totals from text-based PDFs with PyMuPDF and regex.",
+    "paths": ["app.py", "utils.py"]
+  },
+  "Interactive-Road-Safety-Data": {
+    "branch": "main",
+    "readmeSha": "47d05d7b7babb0cd209d1f4fe349ac03f9137dd2",
+    "description": "Victorian road crash analysis linking accident, person and vehicle data with pandas preprocessing, Jupyter EDA and a D3.js data story.",
+    "paths": ["preprocess.py", "main.js", "Finaleda.ipynb"]
+  },
+  "NLP-customer-review-rating-classification": {
+    "branch": "main",
+    "readmeSha": "b3df8fee4775a09f06c7fa95a2489d9cf9449256",
+    "description": "Five-class Google Maps review rating prediction with TF-IDF, calibrated SVM, LightGBM, a NumPy LSTM and LDA topic analysis.",
+    "paths": ["final_code_cw2.ipynb", "submission.csv"]
+  },
+  "Portfolio-Website": {
+    "branch": "main",
+    "readmeSha": "495a2f4c4763f02235b022e68429b550a5dfa09b",
+    "description": "Multi-page HTML and Bootstrap portfolio for projects, technical skills, education and contact information.",
+    "paths": ["index.html", "style.css", "Project.html"]
+  },
+  "Reddit-Keyword-Analyzer": {
+    "branch": "main",
+    "readmeSha": "c609e6d8e3d355ed57a6e514f5b68598d3eb254b",
+    "description": "Streamlit prototype that displays recent subreddit post titles, scores and comment counts from a Pushshift response.",
+    "paths": ["app.py"]
+  },
+  "Sample-Grade-Prediction": {
+    "branch": "main",
+    "readmeSha": "905677d12ec197711395f732fa38166ad6a2d427",
+    "description": "Jupyter exercise exploring sample grades and study hours with pandas visualisations and a SciPy linear regression.",
+    "paths": ["student_data.ipynb", "grades.csv"]
+  },
+  "Smart-Commute-Dubai": {
+    "branch": "main",
+    "readmeSha": "c4e9f1d78178d53776bda1d05d4295ebb7ffe0e4",
+    "description": "Python and SQLite commute estimator for sample Dubai residential areas, with distance, time, cost and rent exported to Excel.",
+    "paths": ["analyzer.py", "smart_commute.sql"]
+  },
+  "Stackoverflow-analyzer": {
+    "branch": "main",
+    "readmeSha": "4cdf0de9ca4bafb67069c7658abe014637e074a4",
+    "description": "Streamlit dashboard that fetches recent Stack Overflow questions by tag and charts common title terms alongside engagement metrics.",
+    "paths": ["app.py"]
+  },
+  "Statistical-Analysis": {
+    "branch": "main",
+    "readmeSha": "0d04d6071c979aa7d70065bee0bb271219b2e4fe",
+    "description": "Base R analysis of household water consumption using fixed-shape Gamma estimation, confidence intervals and Monte Carlo simulation.",
+    "paths": ["analysis.r", "hwcData.csv"]
+  },
+  "Tesla-Sentiment-Analysis": {
+    "branch": "main",
+    "readmeSha": "2071b8e6de9e66289813d6e5bd1239c3b1c1c2da",
+    "description": "YouTube comment analysis of Tesla workplace discussions using VADER and TextBlob pseudo-labels, text classifiers and LDA topics.",
+    "paths": ["CW1-Group15-ATA - Copy.ipynb", "requirements.txt"]
+  },
+  "Web-Browser-using-C-": {
+    "branch": "main",
+    "readmeSha": "eb9c19744946a36048f9fe2bffac5f2baaeda2f7",
+    "description": ".NET 8 Windows Forms browser exercise with asynchronous HTTP requests, HTML inspection and SQLite-backed bookmarks and history.",
+    "paths": ["Form1.cs", "Database.cs", "WinFormsApp1.csproj"]
+  },
+  "website": {
+    "branch": "main",
+    "readmeSha": "e12a2168c47915bbc261e8316137d788e1857182",
+    "description": "React and TypeScript AI engineering portfolio with a searchable project catalogue, static pre-rendering and browser-based Q&A.",
+    "paths": [
+      "src/prerender.tsx",
+      "src/features/answers.ts",
+      "tests/site.spec.ts",
+      ".github/workflows/pages.yml"
+    ]
+  }
+}

@@ -1,109 +1,91 @@
-import { categories, projects, type Category, type Project } from '../content/projects';
-import { profile, type Profile } from '../content/profile';
-import { capabilities, evidenceFor } from '../content/skills';
+import { projects, type Category, type Project, type ProjectTier } from '../content/projects';
+import { repositories } from '../content/repositories';
 
 export function normalise(value: string) {
   return value
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/[’']/g, '')
     .replace(/[^a-z0-9+#.]+/g, ' ')
     .trim();
 }
 
-export function searchProjects(query: string, category?: Category) {
+const aliases = [
+  ['SVM', 'Support Vector Machines', 'Support Vector Machine', 'linear SVM'],
+  ['LLMs', 'LLM', 'Large Language Models', 'Large Language Model'],
+  ['RAG', 'Retrieval Augmented Generation'],
+  ['RRF', 'Reciprocal Rank Fusion'],
+  ['BM25', 'Sparse Retrieval', 'Lexical Search'],
+  ['PSO', 'Particle Swarm Optimisation', 'Particle Swarm Optimization'],
+  ['ANN', 'Artificial Neural Network', 'Artificial Neural Networks'],
+  ['CNN', 'Convolutional Neural Network', 'Convolutional Neural Networks'],
+  ['LSTM', 'Long Short Term Memory'],
+  ['LDA', 'Latent Dirichlet Allocation'],
+  ['D3.js', 'D3'],
+  ['.NET 8', '.NET', 'dotnet', 'WinForms'],
+  ['React', 'React.js'],
+  ['HTML', 'HTML5'],
+  ['scikit-learn', 'sklearn'],
+  ['TF-IDF', 'Term Frequency Inverse Document Frequency'],
+  ['Excel', 'Microsoft Excel'],
+  ['Data Visualisation', 'Data Visualization'],
+] as const;
+
+const aliasLookup = new Map<string, readonly string[]>();
+for (const group of aliases) for (const name of group) aliasLookup.set(normalise(name), group);
+
+export function canonicalSkill(value: string) {
+  return normalise(aliasLookup.get(normalise(value))?.[0] ?? value);
+}
+
+export function skillTerms(value: string) {
+  return aliasLookup.get(normalise(value)) ?? [value];
+}
+
+const searchIndex = new Map(
+  projects.map((project) => [
+    project.id,
+    normalise(
+      [
+        project.title,
+        project.short,
+        project.summary,
+        project.kind,
+        project.tier,
+        ...project.categories,
+        ...project.stack.flatMap(skillTerms),
+        ...(project.source.kind === 'public'
+          ? [project.source.repository, repositories[project.source.repository].description]
+          : ['private repository']),
+      ].join(' '),
+    ),
+  ]),
+);
+
+export function searchProjects(query: string, category?: Category, tier?: ProjectTier) {
   const terms = normalise(query).split(/\s+/).filter(Boolean);
   return projects.filter((project) => {
     if (category && !project.categories.includes(category)) return false;
-    const text = normalise(
-      [
-        project.title,
-        project.domain,
-        project.summary,
-        ...project.categories,
-        ...project.stack,
-        ...project.approach,
-      ].join(' '),
-    );
-    return terms.every((term) => text.includes(term));
+    if (tier && project.tier !== tier) return false;
+    return terms.every((term) => searchIndex.get(project.id)?.includes(term));
   });
 }
 
 export function relatedProjects(project: Project) {
+  const skills = project.stack.map(canonicalSkill);
   return projects
     .filter((candidate) => candidate.id !== project.id)
     .map((candidate) => ({
       candidate,
       weight:
-        candidate.categories.filter((item) => project.categories.includes(item)).length * 2 +
-        candidate.stack.filter((item) => item !== 'Python' && project.stack.includes(item)).length,
+        candidate.categories.filter((item) => project.categories.includes(item)).length * 3 +
+        candidate.stack
+          .map(canonicalSkill)
+          .filter((item) => item !== 'python' && skills.includes(item)).length,
     }))
     .filter(({ weight }) => weight > 0)
     .sort((a, b) => b.weight - a.weight)
     .slice(0, 3)
     .map(({ candidate }) => candidate);
-}
-
-export function validateContent(person: Profile = profile) {
-  const errors: string[] = [];
-  const ids = new Set(projects.map(({ id }) => id));
-  if (ids.size !== projects.length) errors.push('Project IDs must be unique.');
-  if (!person.name.trim() || !person.location.trim()) errors.push('Name and location are required.');
-  for (const [field, url] of Object.entries({
-    linkedIn: person.linkedIn,
-    github: person.github,
-    siteUrl: person.siteUrl,
-    jaidWebsite: person.jaidWebsite,
-  })) {
-    if (url !== undefined && !isHttps(url)) errors.push(`Invalid URL for ${field}.`);
-  }
-  if (person.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(person.email))
-    errors.push('Invalid email address.');
-  if (person.resume && !/^documents\/[a-zA-Z0-9][a-zA-Z0-9_.-]*\.pdf$/i.test(person.resume))
-    errors.push('Resume must be a public documents PDF.');
-  if (person.resume && person.resumePreview) {
-    const { path, width, height } = person.resumePreview;
-    if (
-      !/^images\/[a-z0-9_-]+\.(?:webp|png|jpe?g|avif)$/i.test(path) ||
-      !Number.isInteger(width) ||
-      !Number.isInteger(height) ||
-      width < 1 ||
-      height < 1
-    )
-      errors.push('Resume preview must have a public image path and positive pixel dimensions.');
-  }
-  for (const [id, links] of Object.entries(person.projectLinks)) {
-    if (!ids.has(id)) errors.push(`Unknown project link ID ${id}.`);
-    for (const url of [links?.repository, links?.demo])
-      if (url && !isHttps(url)) errors.push(`Invalid project URL for ${id}.`);
-    if (
-      links?.image &&
-      (!/^images\/[a-z0-9_-]+\.(?:webp|png|jpe?g|avif)$/i.test(links.image.path) ||
-        !links.image.alt.trim())
-    )
-      errors.push(`Invalid project image for ${id}.`);
-  }
-  for (const project of projects) {
-    if (
-      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.id) ||
-      !project.pipeline.length ||
-      !project.summary ||
-      !project.categories.length ||
-      project.categories.some((category) => !categories.includes(category))
-    ) {
-      errors.push(`Invalid project record ${project.id}.`);
-    }
-  }
-  for (const skill of Object.values(capabilities).flat()) {
-    const evidence = evidenceFor(skill);
-    if (!evidence.projects.length && !evidence.roles.length) errors.push(`No evidence for ${skill}.`);
-  }
-  return errors;
-}
-
-function isHttps(value: string) {
-  try {
-    return new URL(value).protocol === 'https:';
-  } catch {
-    return false;
-  }
 }

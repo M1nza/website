@@ -1,122 +1,104 @@
-import { ArrowDown, ArrowUpRight, FileText, MapPin } from 'lucide-react';
-import { useRef, useState, type PointerEvent } from 'react';
-import { assetUrl, contactLinks, profile } from '../content/profile';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  FileText,
+  GitFork,
+  MapPin,
+  ScanLine,
+  TextSearch,
+} from 'lucide-react';
+import { formatMetric, resultsFor } from '../content/evaluation';
+import { education, experience } from '../content/journey';
+import { contactLinks, profile } from '../content/profile';
+import { featuredProjects, projects } from '../content/projects';
+import { repositoryNames } from '../content/repositories';
+import { caseLink } from '../features/navigation';
 
-const stages = [
-  { label: 'Data', caption: 'Structure information' },
-  { label: 'Reasoning', caption: 'Connect the evidence' },
-  { label: 'Delivery', caption: 'Make the result usable' },
-];
-
-function Atlas() {
-  const [stage, setStage] = useState(1);
-  const frame = useRef<HTMLDivElement>(null);
-  function move(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches)
-      return;
-    const area = event.currentTarget.getBoundingClientRect();
-    frame.current?.style.setProperty(
-      '--shift-x',
-      `${(event.clientX - area.left - area.width / 2) * 0.035}px`,
-    );
-    frame.current?.style.setProperty(
-      '--shift-y',
-      `${(event.clientY - area.top - area.height / 2) * 0.035}px`,
-    );
-  }
-  return (
-    <figure className="atlas" data-stage={stage}>
-      <div className="atlas-head eyebrow">
-        <span>
-          <span className="dot" /> The Intelligence Atlas
-        </span>
-        <span>MS / 2026</span>
-      </div>
-      <div
-        ref={frame}
-        className="atlas-frame"
-        onPointerMove={move}
-        onPointerLeave={() => {
-          frame.current?.style.removeProperty('--shift-x');
-          frame.current?.style.removeProperty('--shift-y');
-        }}
-      >
-        <span className="atlas-corner tl" aria-hidden="true" />
-        <span className="atlas-corner tr" aria-hidden="true" />
-        <span className="atlas-corner bl" aria-hidden="true" />
-        <span className="atlas-corner br" aria-hidden="true" />
-        <span className="atlas-coordinate" aria-hidden="true">
-          25°12′ N &nbsp; 55°16′ E
-        </span>
-        <img
-          className="atlas-art"
-          src={assetUrl('images/intelligence-atlas.webp')}
-          alt=""
-          width="760"
-          height="600"
-          fetchPriority="high"
-        />
-        <div className="atlas-marker" aria-hidden="true">
-          <span />
-        </div>
-      </div>
-      <figcaption className="atlas-caption">
-        <div className="atlas-stages" aria-label="Atlas stages">
-          {stages.map(({ label }, index) => (
-            <button
-              type="button"
-              key={label}
-              aria-pressed={stage === index}
-              onClick={() => setStage(index)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <span className="atlas-caption-text" aria-live="polite">
-          {stages[stage].caption}
-        </span>
-      </figcaption>
-    </figure>
-  );
-}
+const spotlight = [
+  { id: 'healthcare-agentic-intelligence', label: 'Agentic AI', Icon: GitFork },
+  { id: 'cardiovascular-risk', label: 'Explainable ML', Icon: ScanLine },
+  { id: 'review-rating-classification', label: 'Applied NLP', Icon: TextSearch },
+] as const;
 
 export function Hero() {
-  const socials = contactLinks().filter(({ label }) => label !== 'Email');
   return (
     <section className="hero wrap" id="top" aria-labelledby="hero-heading">
       <div className="hero-copy">
         <p className="eyebrow hero-location">
-          <span className="dot" />
-          <MapPin size={13} />
+          <MapPin size={15} aria-hidden="true" />
           {profile.location}
         </p>
-        <p className="hero-name">{profile.name}</p>
-        <h1 id="hero-heading">
-          {profile.statement.split(' ')[0]}
-          <br />
-          <em>{profile.statement.split(' ')[1]}</em>
-        </h1>
+        <h1 id="hero-heading">{profile.name}</h1>
         <p className="hero-discipline">{profile.discipline}</p>
         <p className="hero-description">{profile.intro}</p>
+        <div className="hero-credentials">
+          <a href="#journey">
+            <strong>{education[0].title}</strong>
+            <span>{education[0].institution}</span>
+          </a>
+          <a href="#moro-hub">
+            <strong>{experience[0].title}</strong>
+            <span>
+              {experience[0].company} · {experience[0].period}
+            </span>
+          </a>
+        </div>
         <div className="hero-actions">
           <a className="button primary" href="#work">
-            Explore my work <ArrowDown size={17} />
+            Explore my work <ArrowDown size={17} aria-hidden="true" />
           </a>
-          <a className="button secondary" href="#resume">
-            <FileText size={17} />
+          <a className="button secondary" href="#resume" id="hero-resume">
+            <FileText size={17} aria-hidden="true" />
             {profile.resume ? 'View résumé' : 'Career summary'}
           </a>
         </div>
         <div className="hero-socials" aria-label="Professional profiles">
-          {socials.map(({ label, href }) => (
-            <a key={label} href={href} target="_blank" rel="noreferrer">
-              {label} <ArrowUpRight size={13} />
-            </a>
-          ))}
+          {contactLinks()
+            .filter(({ label }) => label !== 'Email')
+            .map(({ label, href }) => (
+              <a key={label} href={href} target="_blank" rel="noreferrer">
+                {label} <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            ))}
         </div>
       </div>
-      <Atlas />
+      <aside className="hero-evidence" aria-labelledby="hero-evidence-title">
+        <div className="hero-evidence-head">
+          <h2 id="hero-evidence-title">Project spotlight</h2>
+          <span className="eyebrow">{repositoryNames.length} public repos</span>
+        </div>
+        <ol className="hero-spotlights">
+          {spotlight.map(({ id, label, Icon }) => {
+            const project = featuredProjects.find((item) => item.id === id);
+            if (!project) return null;
+            const metric = resultsFor(id)
+              .flatMap((group) => group.metrics)
+              .find(({ id }) => id === project.highlight);
+            return (
+              <li key={id}>
+                <a {...caseLink(id)} id={`spotlight-${id}`}>
+                  <span className="spotlight-icon">
+                    <Icon size={21} aria-hidden="true" />
+                  </span>
+                  <span className="spotlight-copy">
+                    <span className="eyebrow">{label}</span>
+                    <strong>{project.short}</strong>
+                    <span className="spotlight-result">
+                      {metric
+                        ? `${formatMetric(metric)} · ${metric.label} (historical)`
+                        : 'On-premises retrieval and verification'}
+                    </span>
+                  </span>
+                  <ArrowUpRight size={20} className="spotlight-arrow" aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+        <a className="hero-index text-link" href="#catalogue">
+          Browse all {projects.length} projects <ArrowDown size={16} aria-hidden="true" />
+        </a>
+      </aside>
     </section>
   );
 }

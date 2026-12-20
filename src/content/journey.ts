@@ -7,6 +7,7 @@ export type Role = {
   start: string;
   period: string;
   summary: string;
+  project?: string;
   details: string[];
   technologies: string[];
 };
@@ -18,15 +19,13 @@ export const experience: Role[] = [
     type: 'Internship',
     location: 'Dubai, UAE',
     start: '2026-09',
-    period: 'September 2026 – Present',
+    period: 'September – December 2026',
+    project: 'healthcare-agentic-intelligence',
     summary:
       'On-premises agentic AI for document intelligence, retrieval and evidence-backed reasoning.',
     details: [
-      'Designed and developed an on-premises agentic workflow for intelligent document processing, knowledge retrieval and automated reasoning.',
-      'Combined hybrid retrieval and semantic search with multi-document reasoning and context-aware response generation.',
-      'Implemented role-based access, automated response verification and controls to mitigate hallucinations.',
-      'Developed and deployed Python and FastAPI applications with Qdrant, Ollama and Docker, supporting offline inference and interactive interfaces.',
-      'Conducted model evaluation, performance benchmarks and regression testing.',
+      'Developed hybrid retrieval and cited multi-document reasoning with Python, FastAPI, Qdrant and Ollama.',
+      'Implemented role-based access and response verification, and tested retrieval and answer workflows before on-premises Docker deployment.',
     ],
     technologies: [
       'Python',
@@ -56,25 +55,23 @@ export const experience: Role[] = [
     summary:
       'Company website development and ongoing technical administration during the engagement.',
     details: [
-      'Designed and developed the company website in React.js.',
-      'Handled maintenance, content updates, functionality improvements and technical modifications.',
-      'Worked with company leadership to implement changing business requirements.',
+      'Developed and maintained the company website, including content updates and changes to site functionality.',
+      'Worked with leadership to translate business requests into website updates. The company project is private.',
     ],
     technologies: ['React.js'],
   },
   {
     id: 'regional-technologies',
     company: 'Regional Technologies',
-    title: 'Software Engineer',
+    title: 'Software Engineer Intern',
     type: 'Internship',
     start: '2024-08',
     period: 'August 2024 – March 2025',
+    project: 'autoweave',
     summary: 'Full-stack application development with an AI-assisted car design and order workflow.',
     details: [
-      'Built a full-stack platform and application using Django, Flutter, SQL and Python.',
-      'Integrated AI-driven car design generation using Hugging Face models.',
-      'Implemented role-based authentication, secure sessions and backend automation for order processing and AI workflows.',
-      'Developed and tested simulations to validate order flows.',
+      'Built Django and Flutter application flows using SQL and Python. Integrated AI-assisted car design generation using Hugging Face models.',
+      'Worked on authentication and order automation. The public AutoWeave checkout covers the client screens and templates.',
     ],
     technologies: ['Python', 'Django', 'Flutter', 'SQL', 'Hugging Face'],
   },
@@ -96,8 +93,8 @@ export const education: Milestone[] = [
     id: 'msc',
     title: 'MSc Data Science',
     institution: 'Heriot-Watt University, Dubai',
-    start: '2025-08',
-    period: 'August 2025 – September 2026',
+    start: '2025-09',
+    period: 'September 2025 – September 2026',
     detail:
       'Machine learning, NLP, big data, neural networks, statistical modelling, computational intelligence and explainable AI.',
     project: 'cardiovascular-risk',
@@ -133,6 +130,7 @@ export const certifications: Milestone[] = [
     institution: 'Knowledge Accelerators',
     start: '2024-04',
     period: 'April 2024',
+    href: 'https://www.coursera.org/account/accomplishments/verify/DTRDJVCQHXGH',
     credential: 'DTRDJVCQHXGH',
   },
 ];

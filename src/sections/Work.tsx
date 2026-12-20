@@ -1,255 +1,173 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useState } from 'react';
 import {
   categories,
   featuredProjects,
   projects,
-  projectHref,
+  projectTiers,
   type Category,
   type Project,
+  type ProjectTier,
 } from '../content/projects';
+import { formatMetric, resultsFor } from '../content/evaluation';
 import { searchProjects } from '../features/catalogue';
+import { ProjectLinks } from '../features/ProjectLinks';
+import { ProjectVisual } from '../features/ProjectVisual';
 
-export function SectionHeading({
-  label,
-  title,
-  accent,
-  note,
-}: {
-  label: string;
-  title: string;
-  accent?: string;
-  note?: string;
-}) {
+export function SectionHeading({ title, note }: { title: string; note?: string }) {
   return (
     <div className="section-heading">
-      <div>
-        <p className="eyebrow section-kicker">
-          <span />
-          {label}
-        </p>
-        <h2>
-          {title}
-          {accent && (
-            <>
-              {' '}
-              <em>{accent}</em>
-            </>
-          )}
-        </h2>
-      </div>
+      <h2>{title}</h2>
       {note && <p className="section-note">{note}</p>}
     </div>
   );
 }
 
-function AgenticArtwork() {
+function FeatureCard({ project }: { project: Project }) {
+  const group = resultsFor(project.id).find(({ metrics }) =>
+    metrics.some(({ id }) => id === project.highlight),
+  );
+  const metric = group?.metrics.find(({ id }) => id === project.highlight);
   return (
-    <div className="agentic-art" aria-hidden="true">
-      <div className="art-caption">
-        <span>Document intelligence</span>
-        <span>Conceptual flow</span>
+    <article className={`feature feature-${project.visual}`}>
+      <div className="feature-visual">
+        <ProjectVisual project={project} />
       </div>
-      <div className="agentic-map">
-        <svg viewBox="0 0 540 230" className="agentic-paths" preserveAspectRatio="none" fill="none">
-          <path
-            d="M80 117h62m0 0c48 0 44-62 95-62h31m-126 62c48 0 44 62 95 62h31m0-124h30c49 0 47 62 96 62h56m-182 62h30c49 0 47-62 96-62"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <path d="M83 117h368" stroke="currentColor" strokeDasharray="3 7" opacity=".5" />
-          <circle cx="142" cy="117" r="4" fill="currentColor" />
-          <circle cx="394" cy="117" r="4" fill="currentColor" />
-        </svg>
-        <span className="diagram-node question">Question</span>
-        <span className="diagram-node semantic">Semantic</span>
-        <span className="diagram-node lexical">BM25</span>
-        <span className="diagram-node cited">Cited answer</span>
+      <div className="feature-body">
+        <p className="eyebrow feature-domain">{project.kind}</p>
+        <h3>{project.short}</h3>
+        <p>{project.summary}</p>
+        {metric && project.visual !== 'clinical' && project.visual !== 'language' && (
+          <p className="feature-result">
+            <strong>{formatMetric(metric)}</strong> {metric.label.toLowerCase()} ·{' '}
+            {project.visual === 'anemia' ? 'tabular dataset' : group?.kind}
+          </p>
+        )}
+        <div className="tags" aria-label="Key technologies">
+          {project.stack.slice(0, 4).map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </div>
+        <ProjectLinks project={project} origin="feature" />
       </div>
-      <div className="art-footer">
-        <span className="dot" /> Hybrid retrieval · verification
-      </div>
-    </div>
+    </article>
   );
 }
 
-function ClinicalArtwork({ project }: { project: Project }) {
-  return (
-    <div className="mini-art clinical-art" aria-hidden="true">
-      <div className="art-caption">
-        <span>Discrimination</span>
-        <span>ROC-AUC</span>
-      </div>
-      {project.metrics?.slice(0, 2).map((metric) => (
-        <div className="mini-measure" key={metric.label}>
-          <span>{metric.label.replace(' ROC-AUC', '')}</span>
-          <i>
-            <b style={{ width: `${(metric.number ?? 0) * 100}%` }} />
-          </i>
-          <strong>{metric.value}</strong>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function LanguageArtwork({ project }: { project: Project }) {
-  return (
-    <div className="mini-art language-art" aria-hidden="true">
-      <div className="art-caption">
-        <span>Text → features → rating</span>
-        <span>Five classes</span>
-      </div>
-      <div className="language-art-body">
-        <div className="token-grid">
-          <span>TF-IDF</span>
-          <span>N-grams</span>
-          <span>NumPy LSTM</span>
-          <span>Ensemble</span>
-        </div>
-        <div className="language-art-metric">
-          <strong>{project.metrics?.[0].value}</strong>
-          <span>Validation accuracy</span>
-        </div>
-      </div>
-    </div>
-  );
-}
+const tierLabels: Record<ProjectTier, string> = {
+  Featured: 'Selected projects',
+  Project: 'Project case studies',
+  'Earlier work': 'Earlier & supporting work',
+};
 
 export function Work() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category>();
-  const shown = searchProjects(query, category);
+  const [tier, setTier] = useState<ProjectTier>();
+  const shown = searchProjects(query, category, tier);
+  const filtered = Boolean(query.trim() || category || tier);
+  function clear() {
+    setQuery('');
+    setCategory(undefined);
+    setTier(undefined);
+  }
   return (
-    <section className="section wrap work" id="work" aria-label="Selected work">
-      <SectionHeading
-        label="Portfolio"
-        title="Selected"
-        accent="work."
-        note="From evidence-backed AI systems to explainable models and language research."
-      />
+    <section className="section wrap work" id="work" aria-label="Projects">
+      <SectionHeading title="Selected work" />
       <div className="featured">
         {featuredProjects.map((project) => (
-          <article className={`feature feature-${project.featured}`} key={project.id}>
-            {project.featured === 'agentic' ? (
-              <AgenticArtwork />
-            ) : project.featured === 'clinical' ? (
-              <ClinicalArtwork project={project} />
-            ) : (
-              <LanguageArtwork project={project} />
-            )}
-            <div className="feature-body">
-              <p className="eyebrow feature-domain">{project.domain}</p>
-              <h3>
-                <a href={projectHref(project.id)}>
-                  {project.short}
-                  <ArrowUpRight size={22} />
-                </a>
-              </h3>
-              <p>{project.summary}</p>
-              {project.featured === 'agentic' && (
-                <div className="tags">
-                  {['RAG', 'FastAPI', 'Qdrant'].map((item) => (
-                    <span key={item}>{item}</span>
-                  ))}
-                </div>
-              )}
-              <a
-                className="text-link"
-                href={projectHref(project.id)}
-                aria-label={`Read case study: ${project.short}`}
-              >
-                Read case study <ArrowRight size={16} />
-              </a>
-            </div>
-          </article>
+          <FeatureCard project={project} key={project.id} />
         ))}
       </div>
-      <div className="catalogue" id="catalogue">
+      <section className="catalogue" id="catalogue" aria-labelledby="catalogue-heading">
         <div className="catalogue-title">
-          <div>
-            <p className="eyebrow section-kicker">
-              <span />
-              Project index
-            </p>
-            <h3>All {projects.length} projects</h3>
-          </div>
-          <ArrowDown size={26} aria-hidden="true" />
+          <h2 id="catalogue-heading">Project catalogue</h2>
         </div>
         <div className="catalogue-controls">
-          <div className="search">
-            <Search size={20} />
-            <label className="sr-only" htmlFor="project-search">
-              Search projects
-            </label>
-            <input
-              id="project-search"
-              type="search"
-              placeholder="Search projects or technologies"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            {query && (
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Clear project search"
-                onClick={() => setQuery('')}
-              >
-                <X size={17} />
-              </button>
-            )}
-          </div>
+          <label className="search-control">
+            <span>Search projects</span>
+            <span className="search">
+              <Search size={19} aria-hidden="true" />
+              <input
+                id="project-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Title, technology or repository"
+              />
+            </span>
+          </label>
           <label className="select-wrap">
-            <span>Category</span>
+            <span>Discipline</span>
             <select
               aria-label="Project category"
               value={category ?? ''}
               onChange={(event) =>
-                setCategory((event.target.value || undefined) as Category | undefined)
+                setCategory(categories.find((item) => item === event.target.value))
               }
             >
-              <option value="">All categories</option>
+              <option value="">All disciplines</option>
               {categories.map((item) => (
                 <option key={item}>{item}</option>
               ))}
             </select>
           </label>
+          <label className="select-wrap">
+            <span>Collection</span>
+            <select
+              aria-label="Project collection"
+              value={tier ?? ''}
+              onChange={(event) => setTier(projectTiers.find((item) => item === event.target.value))}
+            >
+              <option value="">All projects</option>
+              <option value="Featured">Selected work</option>
+              <option value="Project">Standard projects</option>
+              <option value="Earlier work">Earlier & supporting</option>
+            </select>
+          </label>
         </div>
-        <p className="result-count eyebrow" role="status">
-          {shown.length} {shown.length === 1 ? 'project' : 'projects'}
-        </p>
+        <div className="catalogue-status">
+          <p className="result-count" role="status">
+            {shown.length} {shown.length === 1 ? 'project' : 'projects'}
+            {filtered && ` of ${projects.length}`}
+          </p>
+          {filtered && (
+            <button className="text-link clear-filters" type="button" onClick={clear}>
+              <X size={16} aria-hidden="true" /> Clear filters
+            </button>
+          )}
+        </div>
         {shown.length ? (
-          <ul className="project-index">
-            {shown.map((project) => (
-              <li key={project.id}>
-                <a href={projectHref(project.id)}>
-                  <span>
-                    <strong>{project.title}</strong>
-                    <span className="index-summary">{project.summary}</span>
-                  </span>
-                  <span className="index-domain">{project.domain}</span>
-                  <ArrowUpRight size={20} />
-                </a>
-              </li>
-            ))}
-          </ul>
+          projectTiers.map((collection) => {
+            const items = shown.filter((project) => project.tier === collection);
+            if (!items.length) return null;
+            return (
+              <div className="project-collection" key={collection}>
+                <h3>{tierLabels[collection]}</h3>
+                <ul className="project-index">
+                  {items.map((project) => (
+                    <li key={project.id} className="index-row">
+                      <div className="index-copy">
+                        <h4>{project.short}</h4>
+                        <p>{project.summary}</p>
+                        <span className="index-discipline">{project.categories[0]}</span>
+                      </div>
+                      <ProjectLinks project={project} origin="catalogue" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })
         ) : (
           <div className="empty-state">
             <p>No projects match your search.</p>
-            <button
-              className="button secondary"
-              type="button"
-              onClick={() => {
-                setQuery('');
-                setCategory(undefined);
-              }}
-            >
-              Reset filters
-            </button>
+            <p>
+              Try a broader term such as Python, NLP or dashboards, or clear the selected filters.
+            </p>
           </div>
         )}
-      </div>
+      </section>
     </section>
   );
 }

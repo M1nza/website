@@ -1,39 +1,15 @@
-# Minza Sadiq · AI Engineering Portfolio
+# Minza Sadiq · Artificial Intelligence & Data Science
 
-A React and TypeScript portfolio that connects project case studies, professional experience and technical skills. The site includes a searchable project catalogue, direct links to case studies, a résumé preview and a browser-based portfolio Q&A assistant.
-
-[Visit the live portfolio](https://m1nza.github.io/website/)
+Minza’s portfolio presents AI engineering, data science research and software projects. The catalogue covers 19 public GitHub repositories and a public-safe case study of private professional work. The earlier static portfolio is listed separately from the current React and TypeScript site. [Visit the portfolio](https://m1nza.github.io/website/)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/portfolio-dark.webp">
-  <img src="docs/assets/portfolio-light.webp" alt="Portfolio homepage with project navigation, introductory text and the interactive contour atlas">
+  <img src="docs/assets/portfolio-light.webp" alt="Portfolio homepage with Minza Sadiq’s introduction and project spotlight">
 </picture>
 
-## Architecture
+## Run and verify
 
-```mermaid
-flowchart LR
-    A["Typed project and career content"] --> B["React views and portfolio Q&A"]
-    A --> C["Build-time HTML and asset validation"]
-    B --> C
-    C --> D["Vite output in dist"]
-    D --> E["GitHub Pages"]
-    E --> F["Hydrated catalogue and lazy-loaded dialogs"]
-```
-
-| Path | Responsibility |
-| --- | --- |
-| [src/content/](src/content/) | Profile, case studies, timeline and skill evidence |
-| [src/features/](src/features/) | Catalogue search, hash navigation, Q&A, theme and dialogs |
-| [src/prerender.tsx](src/prerender.tsx) | Build-time HTML, metadata and local asset checks |
-| [public/](public/) | Static visual assets and published résumé |
-| [tests/](tests/) | Vitest, Testing Library, Playwright and axe checks |
-
-Vite builds the client and pre-render entry point. The pre-render pass writes searchable HTML and metadata. React hydrates the page in the browser and loads case studies, the résumé and the assistant on demand. The assistant uses rules and matches against the local portfolio content, attaching links to its sources. The site has no inference endpoint and stores recent questions in session storage when available.
-
-## Run and validate
-
-Use Node.js 24, matching the Pages workflow.
+Use Node.js 24, matching the GitHub Pages workflow.
 
 ```sh
 npm ci
@@ -44,17 +20,36 @@ npm run dev
 npm run lint
 npm run typecheck
 npm test
+npm run validate:content
 npm run build
 npx playwright install chromium
 npm run test:browser
 ```
 
-Playwright starts the production preview and exercises project routes, keyboard interactions and accessibility in both themes. Set `PORTFOLIO_BROWSER` to use an existing Chromium binary. Use `npm run preview` to open the production build yourself.
+Playwright starts the production preview. Set `PORTFOLIO_BROWSER` to use an existing Chromium executable. The tests cover project and evidence links, catalogue state across navigation, static case pages, résumé and assistant behaviour, accessibility and responsive layouts.
+
+With the site running, use `node scripts/visual-review.mjs` to capture the homepage, selected cases and key interactions in both themes and screen sizes. Set `PORTFOLIO_REVIEW_URL` to use the production preview or deployed site. The captures go to `artifacts/visual/`.
+
+## Maintain project content
+
+| Source                                                                      | What to update                                                                                          |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [projects.ts](src/content/projects.ts)                                      | Project IDs, summaries, repository classification, collections, categories and technology associations |
+| [studies.ts](src/content/studies.ts)                                        | Implementation, limitations, reproducibility and source paths                                          |
+| [evaluation.ts](src/content/evaluation.ts)                                  | Numeric results, evaluation split, units and qualifications                                            |
+| [repositories.json](src/content/repositories.json)                          | Reviewed public repository branches, README revisions and evidence paths                               |
+| [journey.ts](src/content/journey.ts) and [profile.ts](src/content/profile.ts) | Career, education, credentials, contact links and résumé assets                                        |
+
+Keep project IDs stable. Public entries reference a single reviewed repository record. GitHub links are constructed from its name, branch and verified file paths. Private entries show a source restriction without a GitHub link. Add approved images under `public/images/` and include their dimensions, source caption and alternative text.
+
+Run `npm run review:repositories` for an optional public GitHub check. It reports inventory, metadata, README or evidence path changes for review without writing to project content. Confirm a change against the implementation before updating the snapshot or case study. The site, production build and local content tests use the checked-in snapshot and require no GitHub API access.
+
+The assistant searches the same local catalogue, studies and results. It constructs answers with rules, supplies source links and stores up to 20 recent questions in session storage. It has no inference endpoint.
 
 ## GitHub Pages
 
-The [Pages workflow](.github/workflows/pages.yml) builds on the default branch, runs lint, type checking and tests, and uploads only `dist/`. It obtains the repository base path and canonical URL from GitHub Pages. For a manual subpath build, set `PORTFOLIO_BASE=/website/` in the shell before building. Optionally set `PORTFOLIO_SITE_URL` to the deployed HTTPS URL to generate canonical metadata and a sitemap. A hash route such as `#project/cardiovascular-risk` opens a case study directly without a server rewrite.
+The [Pages workflow](.github/workflows/pages.yml) validates and deploys only `dist/`. Vite builds and hydrates React. The build pre-renders the homepage and a static page for every case study under `projects/<id>/`, with per-page metadata and sitemap entries.
 
-## Maintain the content
+Legacy routes such as `#project/cardiovascular-risk` still open the same cases and support Back and Forward. Because URL fragments are handled in the browser, crawlers and social previews see homepage metadata for legacy links. The case study’s **Copy project link** control uses its canonical static page. Both route forms work on GitHub Pages without server rewrites.
 
-Edit [projects.ts](src/content/projects.ts) for case studies and [profile.ts](src/content/profile.ts) for verified links and résumé settings. Keep existing project slugs stable to preserve shared links. Add approved images under `public/images/` and configure the image path and alternative text in the project entry.
+For a local project-site build, set `PORTFOLIO_BASE=/website/` before running `npm run build`. The workflow provides `PORTFOLIO_BASE` and `PORTFOLIO_SITE_URL` from Pages. Run `npm run preview` and open the printed project-site URL. The portfolio uses the same deployment at [m1nza.github.io/website](https://m1nza.github.io/website/).

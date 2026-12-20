@@ -1,23 +1,30 @@
 @media (max-width: 1000px) {
   .header-inner {
-    gap: 12px;
+    gap: 10px;
+  }
+  .desktop-nav {
+    gap: 13px;
   }
   .hero {
-    gap: 26px;
+    gap: 30px;
   }
   .hero h1 {
-    font-size: clamp(4.05rem, 9vw, 6.25rem);
+    font-size: clamp(4.2rem, 9.5vw, 6.7rem);
   }
-  .atlas-caption-text {
-    display: none;
+  .hero-spotlights a {
+    gap: 10px;
+  }
+  .feature-retrieval h3 {
+    font-size: clamp(2.65rem, 6vw, 4.2rem);
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 865px) {
   :root {
-    --header: 63px;
+    --header: 62px;
   }
   .desktop-nav,
-  .header-resume {
+  .header-resume,
+  .header-assistant span {
     display: none;
   }
   .menu-trigger {
@@ -30,7 +37,7 @@
     max-height: calc(100dvh - var(--header));
     overflow: auto;
     background: var(--surface);
-    padding: 12px var(--inset) 16px;
+    padding: 9px var(--inset) 15px;
     border-bottom: 1px solid var(--strong-line);
     box-shadow: 0 12px 24px #0002;
   }
@@ -39,105 +46,114 @@
     align-items: center;
     gap: 8px;
     min-height: 45px;
-    padding: 6px 4px;
+    padding: 5px 4px;
     border-bottom: 1px solid var(--line);
   }
   .mobile-nav a:hover,
   .mobile-nav a[aria-current] {
     color: var(--accent);
   }
-  .hero {
-    min-height: auto;
+  .case-layout {
+    grid-template-columns: 1fr;
+    gap: 17px;
   }
-  .hero-discipline {
-    margin-top: 10px;
+  .case-sidebar {
+    position: static;
+    padding: 0;
+    border-left: 0;
+    border-block: 1px solid var(--line);
+  }
+  .case-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px 12px;
+    align-items: center;
+  }
+  .case-sidebar .eyebrow {
+    margin: 0;
+  }
+  .case-sidebar a {
+    min-height: 40px;
   }
   .journey-layout {
     grid-template-columns: 1fr;
   }
   .footer {
     flex-wrap: wrap;
-    padding-block: 15px 70px;
+    padding-block: 14px;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 720px) {
   .hero {
     grid-template-columns: 1fr;
-    padding-block: 34px 46px;
-    gap: 23px;
-  }
-  .hero-location {
-    margin-bottom: 17px;
-  }
-  .hero-name {
-    margin-bottom: 8px;
+    padding-block: 36px 42px;
+    gap: 25px;
   }
   .hero h1 {
-    font-size: clamp(4rem, 13.9vw, 6.1rem);
+    font-size: clamp(3.85rem, 13.2vw, 6.6rem);
+  }
+  .hero-discipline {
+    margin-top: 7px;
+  }
+  .hero-description {
+    margin-top: 10px;
+  }
+  .hero-credentials {
+    margin-top: 15px;
   }
   .hero-actions {
-    margin-top: 22px;
+    margin-top: 17px;
   }
-  .atlas {
-    width: 100%;
+  .hero-spotlights a {
+    min-height: 71px;
   }
-  .atlas-frame {
-    aspect-ratio: 1.57;
-  }
-  .atlas-caption {
-    display: grid;
-    gap: 3px;
-    padding-block: 5px 9px;
-  }
-  .atlas-caption-text {
-    display: inline;
-    padding-left: 8px;
-    text-align: left;
+  .spotlight-copy {
+    gap: 2px;
   }
   .section-heading {
-    display: grid;
-    gap: 15px;
     align-items: start;
-  }
-  .section-note {
-    padding-bottom: 0;
   }
   .featured {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 12px;
   }
-  .feature-agentic {
+  .feature-retrieval,
+  .feature-jobs {
     grid-template-columns: 1fr;
   }
-  .agentic-art {
-    min-height: 230px;
+  .feature-visual {
+    min-height: 144px;
+  }
+  .feature-retrieval .feature-visual,
+  .feature-jobs .feature-visual {
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
-  .agentic-map {
-    min-height: 154px;
-  }
-  .mini-art {
-    min-height: 145px;
+  .retrieval-map {
+    gap: 15px;
   }
   .catalogue-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .search-control {
+    grid-column: 1/-1;
+  }
+  .index-row {
     grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 12px 5px;
   }
-  .project-index a {
-    grid-template-columns: minmax(0, 1fr) 20px;
-    column-gap: 9px;
-  }
-  .index-domain {
-    display: none;
+  .index-row .project-links {
+    justify-content: start;
   }
   .experience-list summary {
     grid-template-columns: minmax(0, 1fr) 23px;
-    padding: 12px 8px;
-    gap: 9px;
+    padding: 10px 8px;
+    gap: 7px;
   }
   .role-company {
     grid-column: 1;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     color: var(--accent);
   }
   .role-title {
@@ -149,13 +165,13 @@
     grid-row: 1 / 3;
   }
   .role-details {
-    padding: 15px 8px;
+    padding: 14px 8px;
   }
   .about-grid,
   .skills-board,
   .contact-layout {
     grid-template-columns: 1fr;
-    gap: 26px;
+    gap: 18px;
   }
   .skills-board {
     gap: 0;
@@ -168,77 +184,96 @@
     grid-template-columns: 1fr;
     gap: 6px;
   }
-  .contact-layout {
-    gap: 32px;
-  }
   .footer {
-    gap: 6px 16px;
-    padding-right: 0;
+    gap: 5px 12px;
   }
   .footer p {
     order: 3;
     flex-basis: 100%;
-  }
-  .assistant-launch {
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    min-height: 44px;
-    padding: 0 11px;
   }
   .dialog {
     width: calc(100% - 18px);
     max-height: calc(100dvh - 18px);
   }
   .assistant-dialog {
-    width: calc(100% - 18px);
     right: 9px;
-    bottom: max(9px, env(safe-area-inset-bottom));
+    max-height: calc(100dvh - var(--header) - 18px);
   }
-  .pipeline {
-    grid-template-columns: 1fr 1fr;
+  .flow-track ol {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .flow-track li {
+    min-height: 37px;
+    padding: 7px 9px;
+  }
+  .flow-arrow {
+    top: auto;
+    bottom: -17px;
+    left: 9px;
+    right: auto;
+    translate: none;
+  }
+  .flow-arrow svg:first-child {
+    display: none;
+  }
+  .flow-arrow svg + svg {
+    display: inline-block;
+  }
+  .result-bar-label small {
+    display: block;
+    margin-inline-start: 0;
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 375px) {
+  .header-inner {
+    gap: 4px;
+  }
+  .header .brand {
+    gap: 7px;
+    font-size: 0.84rem;
+  }
+  .header .monogram {
+    width: 32px;
+    height: 32px;
+  }
+  .header-actions {
+    gap: 1px;
+  }
+  .header-actions .icon-button {
+    min-width: 39px;
+    width: 39px;
+  }
   .hero h1 {
     font-size: 3.8rem;
   }
-  .hero .button {
+  .hero-actions .button {
     padding-inline: 10px;
-    gap: 5px;
   }
-  .hero-actions {
-    gap: 7px;
-  }
-  .atlas-head,
-  .atlas-caption-text {
-    font-size: 0.63rem;
-  }
-  .atlas-stages {
-    gap: 2px;
-  }
-  .atlas-stages button {
-    padding-inline: 5px;
-  }
-  .mini-measure {
-    grid-template-columns: 106px 1fr 43px;
-  }
-  .token-grid span {
+  .retrieval-input,
+  .retrieval-merge,
+  .retrieval-lanes > span {
+    font-size: 0.67rem;
     padding-inline: 4px;
   }
-  .pipeline {
+  .hero-spotlights a {
+    grid-template-columns: 34px minmax(0, 1fr) 16px;
+    gap: 8px;
+  }
+  .spotlight-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .spotlight-arrow {
+    width: 16px;
+  }
+  .mini-workflow > div {
+    font-size: 0.73rem;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .token-output {
     grid-template-columns: 1fr;
-  }
-}
-@media (hover: hover) {
-  .feature h3 a svg,
-  .text-link svg,
-  .contact-links svg {
-    transition: transform var(--fast) var(--ease);
-  }
-  .feature h3 a:hover svg,
-  .text-link:hover svg,
-  .contact-links a:hover svg {
-    transform: translate(2px, -2px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -248,28 +283,5 @@
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-  .atlas-art,
-  .atlas[data-stage] .atlas-art,
-  .atlas-marker,
-  .button:hover,
-  .assistant-launch:hover {
-    transform: none;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .atlas-frame {
-      animation: atlas-exit linear both;
-      animation-timeline: view();
-      animation-range: exit 2% exit 100%;
-    }
-    @keyframes atlas-exit {
-      to {
-        opacity: 0.55;
-        translate: 0 12px;
-      }
-    }
   }
 }

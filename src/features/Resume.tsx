@@ -33,20 +33,17 @@ export function Resume({ person = profile }: { person?: Profile }) {
   );
   return (
     <div className="resume-body">
-      <p className="eyebrow section-kicker">
-        <span />
-        {resume ? 'Résumé' : 'Career summary'}
-      </p>
+      {!resume && <p className="eyebrow">Career summary</p>}
       <h2>{person.name}</h2>
       <p>{person.discipline}</p>
       {resume ? (
         <>
           <div className="resume-actions">
             <a className="button primary" href={resume} target="_blank" rel="noreferrer">
-              Open PDF <ArrowUpRight size={17} />
+              Open PDF <ArrowUpRight size={17} aria-hidden="true" />
             </a>
             <a className="button secondary" href={resume} download>
-              <Download size={18} />
+              <Download size={18} aria-hidden="true" />
               Download PDF
             </a>
           </div>

@@ -1,7 +1,7 @@
-import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { profile } from '../content/profile';
-import { navItems } from '../features/navigation';
+import { homeUrl, navItems } from '../features/navigation';
 import { useTheme } from '../features/theme';
 
 export function Mark() {
@@ -20,13 +20,25 @@ export function Mark() {
   );
 }
 
-export function Header({ hash }: { hash: string }) {
+export function Header({
+  hash,
+  caseOpen,
+  staticPage,
+  onAsk,
+}: {
+  hash: string;
+  caseOpen: boolean;
+  staticPage: boolean;
+  onAsk: () => void;
+}) {
+  const homeHref = staticPage ? homeUrl : '';
   const [theme, toggle] = useTheme();
   const [active, setActive] = useState('');
   const [menu, setMenu] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
+    if (caseOpen) return;
     const update = () => {
       const line = Math.min(window.innerHeight * 0.32, 240);
       const current = [...navItems]
@@ -43,7 +55,7 @@ export function Header({ hash }: { hash: string }) {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, []);
+  }, [caseOpen]);
   useEffect(() => {
     if (!menu) return;
     firstLink.current?.focus();
@@ -60,8 +72,8 @@ export function Header({ hash }: { hash: string }) {
     <a
       key={id}
       ref={mobile && index === 0 ? firstLink : undefined}
-      href={`#${id}`}
-      aria-current={active === id ? 'location' : undefined}
+      href={`${homeHref}#${id}`}
+      aria-current={(caseOpen ? 'work' : active) === id ? 'location' : undefined}
       onClick={mobile ? () => setMenu(false) : undefined}
     >
       {label}
@@ -70,7 +82,7 @@ export function Header({ hash }: { hash: string }) {
   return (
     <header className="header">
       <div className="header-inner wrap">
-        <a className="brand" href="#top" aria-label={`${profile.name}, home`}>
+        <a className="brand" href={`${homeHref}#top`} aria-label={`${profile.name}, home`}>
           <Mark />
           <span>{profile.name}</span>
         </a>
@@ -78,6 +90,17 @@ export function Header({ hash }: { hash: string }) {
           {navItems.map((item, index) => navLink(item, index))}
         </nav>
         <div className="header-actions">
+          <button
+            className="icon-button header-assistant"
+            type="button"
+            onClick={onAsk}
+            aria-haspopup="dialog"
+            aria-label="Ask Minza"
+            title="Ask Minza"
+          >
+            <Sparkles size={18} aria-hidden="true" />
+            <span>Ask</span>
+          </button>
           <button
             className="icon-button theme-switch"
             type="button"
@@ -88,6 +111,7 @@ export function Header({ hash }: { hash: string }) {
             <Moon className="moon" size={18} />
           </button>
           <a
+            id="header-resume"
             className="header-resume"
             href="#resume"
             aria-current={hash === '#resume' ? 'location' : undefined}

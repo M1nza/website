@@ -10,35 +10,33 @@ import {
 import { useState } from 'react';
 import { contactLinks, profile } from '../content/profile';
 import { education, experience, journey } from '../content/journey';
-import { featuredProjects, projectHref, projects } from '../content/projects';
-import { capabilities, evidenceFor } from '../content/skills';
+import { projects, type Project } from '../content/projects';
+import { capabilities, evidenceFor, skillApplication } from '../content/skills';
+import { caseLink, homeUrl } from '../features/navigation';
+import { ProjectLinks } from '../features/ProjectLinks';
 import { Mark } from './Header';
 import { SectionHeading } from './Work';
 
 export function Experience() {
   return (
     <section id="experience" className="section wrap" aria-label="Professional experience">
-      <SectionHeading
-        label="Professional experience"
-        title="Systems in"
-        accent="practice."
-        note="AI engineering, product development and the work of keeping software useful."
-      />
+      <SectionHeading title="Professional experience" />
       <div className="experience-list">
         {experience.map((role, index) => (
           <details key={role.id} id={role.id} open={index === 0}>
             <summary>
               <span className="role-company">
-                <BriefcaseBusiness size={18} />
+                <BriefcaseBusiness size={18} aria-hidden="true" />
                 <span>{role.company}</span>
               </span>
               <span className="role-title">
                 <strong>{role.title}</strong>
                 <span>
-                  {role.period} · {role.type}
+                  {role.period}
+                  {role.type === 'Freelance' && ' · Freelance'}
                 </span>
               </span>
-              <Plus className="details-plus" size={24} />
+              <Plus className="details-plus" size={24} aria-hidden="true" />
             </summary>
             <div className="role-details">
               <p className="role-summary">{role.summary}</p>
@@ -47,19 +45,13 @@ export function Experience() {
                   <li key={detail}>{detail}</li>
                 ))}
               </ul>
-              <div className="tags">
-                {role.technologies.slice(0, 9).map((technology) => (
-                  <span key={technology}>{technology}</span>
-                ))}
-              </div>
-              {index === 0 && (
-                <a className="text-link" href={projectHref(featuredProjects[0].id)}>
-                  Explore the public case study <ArrowRight size={16} />
-                </a>
-              )}
-              {role.id === 'jaid-solutions' && profile.jaidWebsite && (
-                <a className="text-link" href={profile.jaidWebsite} target="_blank" rel="noreferrer">
-                  Company website <ArrowUpRight size={16} />
+              {role.project && (
+                <a
+                  className="text-link"
+                  {...caseLink(role.project)}
+                  id={`experience-${role.project}`}
+                >
+                  View case study <ArrowRight size={16} aria-hidden="true" />
                 </a>
               )}
             </div>
@@ -74,7 +66,7 @@ export function About() {
   return (
     <section className="about-band" id="about" aria-label="About Minza">
       <div className="section wrap about-grid">
-        <SectionHeading label="About me" title="Research meets" accent="engineering." />
+        <SectionHeading title="About Minza" />
         <div className="about-copy">
           {profile.about.map((item) => (
             <p key={item}>{item}</p>
@@ -83,13 +75,13 @@ export function About() {
             <a href="#catalogue">
               <strong>{projects.length}</strong>
               <span>
-                Technical projects <ArrowUpRight size={15} />
+                Projects in the catalogue <ArrowUpRight size={15} aria-hidden="true" />
               </span>
             </a>
             <a href="#journey">
-              <GraduationCap size={30} />
+              <GraduationCap size={29} aria-hidden="true" />
               <span>
-                {education[0].title} <ArrowUpRight size={15} />
+                {education[0].title} <ArrowUpRight size={15} aria-hidden="true" />
               </span>
             </a>
           </div>
@@ -102,18 +94,23 @@ export function About() {
 type Group = keyof typeof capabilities;
 const groups = Object.keys(capabilities) as Group[];
 
+function SkillProject({ project, skill }: { project: Project; skill: string }) {
+  return (
+    <li className="skill-project">
+      <h4>{project.short}</h4>
+      <p>{skillApplication(project, skill)}</p>
+      <ProjectLinks project={project} origin="skills" />
+    </li>
+  );
+}
+
 export function Skills() {
   const [group, setGroup] = useState<Group>(groups[0]);
   const [skill, setSkill] = useState<string>(capabilities[groups[0]][0]);
   const evidence = evidenceFor(skill);
   return (
     <section className="section wrap" id="skills" aria-label="Capability explorer">
-      <SectionHeading
-        label="Capability explorer"
-        title="Skills, with"
-        accent="evidence."
-        note="Select a technology to see where I’ve put it to work."
-      />
+      <SectionHeading title="Technical skills" note="Select a skill to see where I applied it." />
       <div className="skills-board">
         <div className="skill-controls">
           <div className="skill-groups" aria-label="Capability groups">
@@ -128,7 +125,7 @@ export function Skills() {
                 }}
               >
                 {item}
-                <ArrowRight size={15} />
+                <ArrowRight size={15} aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -146,22 +143,37 @@ export function Skills() {
             ))}
           </div>
         </div>
-        <div className="evidence-panel" aria-live="polite">
-          <p className="eyebrow section-kicker">
-            <span />
-            Portfolio evidence
-          </p>
+        <div className="evidence-panel">
           <h3>{skill}</h3>
-          {evidence.projects.map((item) => (
-            <a key={item.id} href={projectHref(item.id)}>
-              {item.short} <ArrowUpRight size={17} />
-            </a>
-          ))}
-          {evidence.roles.map((role) => (
-            <a key={role.id} href={`#${role.id}`}>
-              {role.title} · {role.company} <ArrowUpRight size={17} />
-            </a>
-          ))}
+          <p className="sr-only" role="status">
+            {evidence.projects.length} projects and {evidence.roles.length} roles for {skill}.
+          </p>
+          <ul className="skill-evidence-list">
+            {evidence.projects.slice(0, 4).map((project) => (
+              <SkillProject key={project.id} project={project} skill={skill} />
+            ))}
+            {evidence.roles.map((role) => (
+              <li key={role.id} className="skill-project">
+                <h4>
+                  {role.title} · {role.company}
+                </h4>
+                <p>{role.summary}</p>
+                <a className="text-link" href={`#${role.id}`}>
+                  View experience <ArrowRight size={15} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          {evidence.projects.length > 4 && (
+            <details className="more-skills" key={skill}>
+              <summary>See {evidence.projects.length - 4} more projects</summary>
+              <ul className="skill-evidence-list">
+                {evidence.projects.slice(4).map((project) => (
+                  <SkillProject key={project.id} project={project} skill={skill} />
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       </div>
     </section>
@@ -171,13 +183,13 @@ export function Skills() {
 const journeyFilters = ['All', 'Experience', 'Education', 'Certifications'] as const;
 
 export function Journey() {
-  const [filter, setFilter] = useState<(typeof journeyFilters)[number]>('All');
+  const [filter, setFilter] = useState<(typeof journeyFilters)[number]>('Education');
   const entries = journey.filter(({ type }) => filter === 'All' || type === filter);
   return (
     <section className="section wrap" id="journey" aria-label="Career and education journey">
-      <SectionHeading label="Career & education" title="The" accent="journey." />
+      <SectionHeading title="Education & timeline" />
       <div className="journey-layout">
-        <div className="journey-filters" aria-label="Journey filter">
+        <div className="journey-filters" aria-label="Timeline filter">
           {journeyFilters.map((item) => (
             <button
               type="button"
@@ -199,8 +211,12 @@ export function Journey() {
                 <p className="timeline-institution">{entry.institution}</p>
                 {entry.detail && <p>{entry.detail}</p>}
                 {'project' in entry && entry.project && (
-                  <a className="text-link" href={projectHref(entry.project)}>
-                    Dissertation case study <ArrowRight size={15} />
+                  <a
+                    className="text-link"
+                    {...caseLink(entry.project)}
+                    id={`timeline-${entry.project}`}
+                  >
+                    Dissertation case study <ArrowRight size={15} aria-hidden="true" />
                   </a>
                 )}
                 {entry.href && (
@@ -211,11 +227,8 @@ export function Journey() {
                     rel={entry.href.startsWith('https:') ? 'noreferrer' : undefined}
                   >
                     {entry.type === 'Certifications' ? 'View credential' : 'View role'}
-                    <ArrowUpRight size={15} />
+                    <ArrowUpRight size={15} aria-hidden="true" />
                   </a>
-                )}
-                {'credential' in entry && entry.credential && (
-                  <p className="credential">Credential ID {entry.credential}</p>
                 )}
               </div>
             </li>
@@ -231,19 +244,12 @@ export function Contact() {
     <section id="contact" className="contact-band" aria-label="Contact">
       <div className="wrap contact-layout">
         <div>
-          <p className="eyebrow section-kicker">
-            <span />
-            Contact
-          </p>
-          <h2>
-            Let’s get <em>in touch.</em>
-          </h2>
+          <h2>Contact</h2>
           <p className="contact-note">
             For AI engineering roles, research conversations or technical collaboration.
           </p>
-          {profile.availability && <p className="contact-note">{profile.availability}</p>}
           <p className="contact-location">
-            <MapPin size={15} />
+            <MapPin size={15} aria-hidden="true" />
             {profile.location}
           </p>
         </div>
@@ -256,25 +262,29 @@ export function Contact() {
               rel={href.startsWith('https:') ? 'noreferrer' : undefined}
             >
               {label}
-              <ArrowUpRight size={21} />
+              <ArrowUpRight size={21} aria-hidden="true" />
             </a>
           ))}
+          <a href="#resume" id="contact-resume">
+            View résumé <ArrowUpRight size={21} aria-hidden="true" />
+          </a>
         </div>
       </div>
     </section>
   );
 }
 
-export function Footer() {
+export function Footer({ staticPage = false }: { staticPage?: boolean }) {
+  const href = `${staticPage ? homeUrl : ''}#top`;
   return (
     <footer className="footer wrap">
-      <a className="brand" href="#top">
+      <a className="brand" href={href}>
         <Mark />
         {profile.name}
       </a>
-      <p>AI Engineering · Dubai, UAE</p>
-      <a className="text-link" href="#top">
-        Back to top <ArrowUp size={16} />
+      <p>Artificial Intelligence & Data Science</p>
+      <a className="text-link" href={href}>
+        {staticPage ? 'Portfolio home' : 'Back to top'} <ArrowUp size={16} aria-hidden="true" />
       </a>
     </footer>
   );

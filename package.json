@@ -10,6 +10,8 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "validate:content": "vitest run tests/content.test.ts",
+    "review:repositories": "node scripts/review-repositories.mjs",
     "test:browser": "playwright test"
   },
   "type": "module",

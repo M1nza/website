@@ -56,13 +56,11 @@ details[open] .details-plus {
 .role-details {
   padding: 25px 22px 27px min(20vw, 216px);
 }
-.role-details ul,
-.detail-block ul {
+.role-details ul {
   color: var(--muted);
   padding-inline-start: 19px;
 }
-.role-details li,
-.detail-block li {
+.role-details li {
   padding-bottom: 6px;
 }
 .role-summary {
@@ -194,20 +192,29 @@ details[open] .details-plus {
   color: var(--accent);
   padding-bottom: 13px;
 }
-.evidence-panel a,
-.related a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid var(--line);
-  min-height: 49px;
-  padding-block: 9px;
-  color: var(--muted);
+.skill-evidence-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
-.evidence-panel a:hover,
-.related a:hover {
+.skill-project {
+  border-top: 1px solid var(--line);
+  padding-block: 10px 6px;
+}
+.skill-project h4 {
+  font-size: 0.96rem;
+}
+.skill-project p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.more-skills summary {
+  cursor: pointer;
+  min-height: 42px;
   color: var(--accent);
+  font-size: 0.84rem;
+  padding-block: 9px;
 }
 .journey-layout {
   display: grid;
@@ -259,10 +266,6 @@ details[open] .details-plus {
 .timeline .text-link {
   color: var(--accent);
 }
-.credential {
-  font-family: var(--mono);
-  overflow-wrap: anywhere;
-}
 .contact-band {
   border-block: 1px solid var(--line);
   background: var(--surface);
@@ -310,31 +313,8 @@ details[open] .details-plus {
   gap: 20px;
   justify-content: space-between;
   padding-bottom: 9px;
-  padding-right: 113px;
 }
 .footer p {
   color: var(--quiet);
   font-size: 0.77rem;
-}
-.assistant-launch {
-  position: fixed;
-  z-index: 9;
-  right: clamp(14px, 2.5vw, 32px);
-  bottom: max(17px, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  min-height: 47px;
-  gap: 8px;
-  padding: 0 14px;
-  color: var(--accent-text);
-  background: var(--accent-bg);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 850;
-  box-shadow: 0 7px 28px #0003;
-  transition: transform var(--fast);
-}
-.assistant-launch:hover {
-  transform: translateY(-3px);
 }

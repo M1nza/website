@@ -1,8 +1,14 @@
-import { Sparkles } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { projects } from './content/projects';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { projects, type Project } from './content/projects';
+import { profile } from './content/profile';
 import { Dialog } from './features/Dialog';
-import { closeRoute, followOverlayLink, useHash } from './features/navigation';
+import {
+  closeResume,
+  followPortfolioLink,
+  homeUrl,
+  routeHistory,
+  useHash,
+} from './features/navigation';
 import { Header } from './sections/Header';
 import { Hero } from './sections/Hero';
 import { About, Contact, Experience, Footer, Journey, Skills } from './sections/Portfolio';
@@ -15,56 +21,104 @@ const ProjectDetail = lazy(() =>
   import('./features/ProjectDetail').then(({ ProjectDetail }) => ({ default: ProjectDetail })),
 );
 const Resume = lazy(() => import('./features/Resume').then(({ Resume }) => ({ default: Resume })));
+const title = `${profile.name} — Artificial Intelligence & Data Science`;
 
-export function App() {
+export function App({
+  staticProject,
+  staticDetail,
+}: { staticProject?: Project; staticDetail?: ReactNode } = {}) {
   const hash = useHash();
-  const project = projects.find((item) => hash === `#project/${item.id}`);
-  const badProject = hash.startsWith('#project/') && !project;
+  const project = staticProject ?? projects.find((item) => hash === `#project/${item.id}`);
+  const badProject = !project && hash.startsWith('#project/');
+  const caseOpen = Boolean(project || badProject);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const origin = useRef<ReturnType<typeof routeHistory>>(undefined);
 
-  const overlayOrigin = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (hash === '#resume' || hash.startsWith('#project/')) {
-      overlayOrigin.current = history.state?.portfolioReturn;
+  useLayoutEffect(() => {
+    if (staticProject) return;
+    if (hash.startsWith('#project/')) {
+      origin.current = routeHistory();
+      window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
-    const returnedToOrigin = overlayOrigin.current === hash;
-    overlayOrigin.current = undefined;
-    if (!hash || returnedToOrigin) return;
-    const target = document.getElementById(hash.slice(1));
-    if (target instanceof HTMLDetailsElement) target.open = true;
-    if (target && hash !== '#top') {
-      target.scrollIntoView({ block: 'start' });
-      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
+    if (hash === '#resume') {
+      origin.current = routeHistory();
+      return;
     }
-  }, [hash]);
+
+    const previous = origin.current;
+    origin.current = undefined;
+    if (previous?.hash === hash) {
+      window.scrollTo({ top: previous.scroll, behavior: 'instant' });
+      if (previous.focus) document.getElementById(previous.focus)?.focus({ preventScroll: true });
+      return;
+    }
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  }, [hash, staticProject]);
+
+  useEffect(() => {
+    if (!staticProject) document.title = project ? `${project.short} — ${profile.name}` : title;
+  }, [project, staticProject]);
 
   return (
-    <div onClick={followOverlayLink}>
-      <a className="skip-link" href="#main">
+    <div onClick={(event) => followPortfolioLink(event, Boolean(staticProject))}>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(event) => {
+          if (caseOpen) {
+            event.preventDefault();
+            document.getElementById('main')?.focus();
+          }
+        }}
+      >
         Skip to content
       </a>
-      <Header hash={hash} />
+      <Header
+        hash={hash}
+        caseOpen={caseOpen}
+        staticPage={Boolean(staticProject)}
+        onAsk={() => setAssistantOpen(true)}
+      />
       <main id="main" tabIndex={-1}>
-        <Hero />
-        <Work />
-        <Experience />
-        <About />
-        <Skills />
-        <Journey />
-        <Contact />
+        {!staticProject && (
+          <div id="content" tabIndex={-1} hidden={caseOpen}>
+            <Hero />
+            <Work />
+            <Experience />
+            <About />
+            <Skills />
+            <Journey />
+            <Contact />
+          </div>
+        )}
+        {project &&
+          (staticDetail ?? (
+            <Suspense
+              fallback={
+                <p className="section wrap" role="status">
+                  Opening case study…
+                </p>
+              }
+            >
+              <ProjectDetail key={project.id} project={project} />
+            </Suspense>
+          ))}
+        {badProject && (
+          <section className="section wrap unavailable" aria-labelledby="unavailable-title">
+            <h1 id="unavailable-title">Case study unavailable</h1>
+            <a className="button secondary" href="#catalogue">
+              Browse all projects
+            </a>
+          </section>
+        )}
       </main>
-      <Footer />
-      <button
-        className="assistant-launch"
-        type="button"
-        onClick={() => setAssistantOpen(true)}
-        aria-haspopup="dialog"
-      >
-        <Sparkles size={19} />
-        <span>Ask Minza</span>
-      </button>
+      <Footer staticPage={Boolean(staticProject)} />
       {assistantOpen && (
         <Dialog
           title="Portfolio assistant"
@@ -78,34 +132,23 @@ export function App() {
               </p>
             }
           >
-            <Assistant onFollow={() => setAssistantOpen(false)} />
+            <Assistant
+              onFollow={() => setAssistantOpen(false)}
+              homeBase={staticProject ? homeUrl : ''}
+            />
           </Suspense>
         </Dialog>
       )}
-      {(project || badProject || hash === '#resume') && (
-        <Dialog
-          key={hash}
-          title={hash === '#resume' ? 'Résumé' : 'Case study'}
-          onClose={closeRoute}
-          className={hash === '#resume' ? 'resume-dialog' : 'case-dialog'}
-        >
+      {hash === '#resume' && (
+        <Dialog title="Résumé" onClose={closeResume} className="resume-dialog">
           <Suspense
             fallback={
               <p className="dialog-loading" role="status">
-                Opening portfolio entry…
+                Opening résumé…
               </p>
             }
           >
-            {project && <ProjectDetail project={project} />}
-            {badProject && (
-              <div className="resume-body">
-                <h2>Case study unavailable</h2>
-                <a className="button secondary" href="#catalogue">
-                  Browse all projects
-                </a>
-              </div>
-            )}
-            {hash === '#resume' && <Resume />}
+            <Resume />
           </Suspense>
         </Dialog>
       )}

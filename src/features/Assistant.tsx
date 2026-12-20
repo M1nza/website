@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, RotateCcw, Send } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { answerQuestion, prompts, type Answer } from './answers';
+import { caseLink } from './navigation';
 
 type Exchange = { question: string; answer: Answer };
 const key = 'minza-assistant-questions';
@@ -19,7 +20,7 @@ function loadHistory(): Exchange[] {
   }
 }
 
-export function Assistant({ onFollow }: { onFollow: () => void }) {
+export function Assistant({ onFollow, homeBase = '' }: { onFollow: () => void; homeBase?: string }) {
   const [history, setHistory] = useState(loadHistory);
   const [input, setInput] = useState('');
   const log = useRef<HTMLDivElement>(null);
@@ -31,7 +32,10 @@ export function Assistant({ onFollow }: { onFollow: () => void }) {
     } catch {
       /* The open conversation still works. */
     }
-    if (log.current && newest.current) log.current.scrollTop = newest.current.offsetTop;
+    if (log.current && newest.current) {
+      log.current.scrollTop +=
+        newest.current.getBoundingClientRect().top - log.current.getBoundingClientRect().top - 10;
+    }
   }, [history]);
   function ask(question: string) {
     const trimmed = question.trim();
@@ -50,8 +54,10 @@ export function Assistant({ onFollow }: { onFollow: () => void }) {
   return (
     <div className="assistant-body">
       <div className="assistant-intro">
-        <h2>Ask Minza.</h2>
-        <p>Local portfolio search and Q&A. Explore my projects, experience and research.</p>
+        <h2>Ask about my work</h2>
+        <p>
+          Answers are drawn from this portfolio and include links to the relevant projects or sources.
+        </p>
       </div>
       <div className="assistant-log" ref={log} role="log" aria-label="Conversation">
         {!history.length && (
@@ -75,11 +81,12 @@ export function Assistant({ onFollow }: { onFollow: () => void }) {
             <div className="assistant-answer">
               <p>{answer.text}</p>
               <ul aria-label="Sources">
-                {answer.sources.map(({ label, href }) => (
+                {answer.sources.map(({ label, href, projectId }) => (
                   <li key={href}>
                     <a
-                      href={href}
-                      onClick={onFollow}
+                      href={href.startsWith('#') && href !== '#resume' ? homeBase + href : href}
+                      {...(projectId ? caseLink(projectId) : {})}
+                      onClick={href.startsWith('#') ? onFollow : undefined}
                       target={href.startsWith('https:') ? '_blank' : undefined}
                       rel={href.startsWith('https:') ? 'noreferrer' : undefined}
                     >
