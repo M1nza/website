@@ -1,28 +1,44 @@
-# Minza Sadiq · Intelligence, engineered.
+# Minza Sadiq · AI Engineering Portfolio
 
-A static portfolio for Minza Sadiq, an AI engineering intern and MSc Data Science graduate in Dubai. The Intelligence Atlas uses a programmatically drawn contour field, editorial typography, and diagrams tied to the work. The site includes 13 projects, three roles, a searchable project index, evidence-linked skills, a filtered career and education timeline, a résumé preview and a local Q&A assistant.
+A React and TypeScript portfolio that connects project case studies, professional experience and technical skills. The site includes a searchable project catalogue, direct links to case studies, a résumé preview and a browser-based portfolio Q&A assistant.
 
-The stack uses React 19, strict TypeScript 6, Vite 8, a custom CSS token system, Lucide icons and self-hosted fonts. Vitest, Testing Library, Playwright and axe cover the critical interactions.
+[Visit the live portfolio](https://m1nza.github.io/website/)
 
-## Run locally
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/portfolio-dark.webp">
+  <img src="docs/assets/portfolio-light.webp" alt="Portfolio homepage with project navigation, introductory text and the interactive contour atlas">
+</picture>
 
-Use Node.js 24 LTS and npm.
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Typed project and career content"] --> B["React views and portfolio Q&A"]
+    A --> C["Build-time HTML and asset validation"]
+    B --> C
+    C --> D["Vite output in dist"]
+    D --> E["GitHub Pages"]
+    E --> F["Hydrated catalogue and lazy-loaded dialogs"]
+```
+
+| Path | Responsibility |
+| --- | --- |
+| [src/content/](src/content/) | Profile, case studies, timeline and skill evidence |
+| [src/features/](src/features/) | Catalogue search, hash navigation, Q&A, theme and dialogs |
+| [src/prerender.tsx](src/prerender.tsx) | Build-time HTML, metadata and local asset checks |
+| [public/](public/) | Static visual assets and published résumé |
+| [tests/](tests/) | Vitest, Testing Library, Playwright and axe checks |
+
+Vite builds the client and pre-render entry point. The pre-render pass writes searchable HTML and metadata. React hydrates the page in the browser and loads case studies, the résumé and the assistant on demand. The assistant uses rules and matches against the local portfolio content, attaching links to its sources. The site has no inference endpoint and stores recent questions in session storage when available.
+
+## Run and validate
+
+Use Node.js 24, matching the Pages workflow.
 
 ```sh
 npm ci
 npm run dev
 ```
-
-Open the Vite URL printed in the terminal. For a production build:
-
-```sh
-npm run build
-npm run preview
-```
-
-The build emits `dist/`. Its second pass pre-renders the homepage and catalogue into ordinary HTML, adds structured data, and verifies configured local files. React hydrates the HTML in the browser. Case studies, résumé and assistant are separate JavaScript chunks. There is no runtime build service or server.
-
-## Checks
 
 ```sh
 npm run lint
@@ -33,56 +49,12 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Playwright starts the production preview itself. On a fresh Linux runner, use `npx playwright install --with-deps chromium`. A locally installed Chromium browser can be used by setting `PORTFOLIO_BROWSER` to its executable. The suite tests keyboard and reduced-motion behaviour, routes, contact and résumé visibility, all project entries, capability and timeline interactions, the assistant, and axe checks in both themes. `npm run format` applies Prettier.
+Playwright starts the production preview and exercises project routes, keyboard interactions and accessibility in both themes. Set `PORTFOLIO_BROWSER` to use an existing Chromium binary. Use `npm run preview` to open the production build yourself.
 
-To reproduce a project-site preview in PowerShell:
+## GitHub Pages
 
-```powershell
-$env:PORTFOLIO_BASE = '/minza-portfolio/'
-npm run build
-npm run test:browser
-npm run preview
-```
+The [Pages workflow](.github/workflows/pages.yml) builds on the default branch, runs lint, type checking and tests, and uploads only `dist/`. It obtains the repository base path and canonical URL from GitHub Pages. For a manual subpath build, set `PORTFOLIO_BASE=/website/` in the shell before building. Optionally set `PORTFOLIO_SITE_URL` to the deployed HTTPS URL to generate canonical metadata and a sitemap. A hash route such as `#project/cardiovascular-risk` opens a case study directly without a server rewrite.
 
-Open `http://localhost:4173/minza-portfolio/`. Remove the environment variable when returning to a root build. On POSIX shells use `export PORTFOLIO_BASE=/minza-portfolio/`. A hash such as `#project/cardiovascular-risk` opens a shareable case study without a server rewrite. Back and Forward navigate between entries.
+## Maintain the content
 
-With the dev server running, `node scripts/visual-review.mjs` captures desktop and mobile screenshots of the page, menus, case studies, résumé and assistant into the ignored `artifacts/visual/` directory. Set `PORTFOLIO_REVIEW_URL` to a production preview URL to repeat against deployment output. Pillow is only needed to regenerate the checked-in atlas and preview via `python scripts/artwork.py`. The preview generator uses local Georgia and Segoe UI fonts on Windows.
-
-## Publish on GitHub Pages
-
-1. Create or choose the GitHub repository you want to publish. Use `USERNAME.github.io` for an account root site or another repository name for a project site.
-2. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. Confirm Pages is enabled for the repository and plan.
-3. Push the portfolio source, lockfile, `public/` and `.github/workflows/pages.yml` to the default branch. The owner-approved public résumé lives under `public/documents/`. Source PDFs in the project root are ignored.
-4. In **Actions → GitHub Pages**, confirm the workflow runs, or use **Run workflow** on the default branch. Approve the `github-pages` environment if the repository requires reviewers.
-5. Open the deployment URL shown in the workflow. Test a direct case study hash, résumé download and theme change there.
-
-The workflow takes the base path and canonical URL from `configure-pages`, runs lint, TypeScript, unit/component tests and Playwright, and deploys only `dist/`. The project supports both root and subpath hosts. For a manual build, set `PORTFOLIO_BASE` and optionally `PORTFOLIO_SITE_URL` (an HTTPS site URL with the deployed path). The site URL enables absolute social metadata, the canonical tag, and `sitemap.xml`. For repository subpaths the workflow writes a local robots file, but crawlers normally use the host-root robots file. [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Vite static deployment](https://vite.dev/guide/static-deploy.html)
-
-## Update content
-
-| Location                  | Responsibility                                                                          |
-| ------------------------- | --------------------------------------------------------------------------------------- |
-| `src/content/profile.ts`  | Name, location, positioning, contact links, résumé, optional site URL and project links |
-| `src/content/projects.ts` | Stable IDs, categories, summaries, methods, diagrams, results and project limitations   |
-| `src/content/journey.ts`  | Roles, education and certifications                                                     |
-| `src/content/skills.ts`   | Groups and automatic project/role evidence lookup                                       |
-| `src/sections/`           | Responsive page sections                                                                |
-| `src/features/`           | Case studies, assistant, routing, dialogs, résumé, theme and validation                 |
-| `src/styles/`             | Design variables, layouts, responsive styles and reduced motion                         |
-| `src/prerender.tsx`       | Build-time HTML, SEO metadata and asset validation                                      |
-| `public/`                 | Branded assets, public résumé and verified images                                       |
-| `tests/`                  | Unit, component, browser and accessibility checks                                       |
-
-Configure only owner-confirmed links in `profile.ts`. LinkedIn, GitHub and email come from the supplied materials. To replace the résumé, put a publishing-safe PDF in `public/documents/` and set `resume` to its path relative to `public/`, for example `documents/MINZA_SADIQ_RESUME.pdf`. Set `resumePreview` to the matching image rendered from the PDF with its pixel dimensions, or remove that field to embed the PDF directly. Leaving `resume` undefined presents the verified career summary.
-
-Add a project by giving it a unique stable slug and adding the content schema fields. Keep IDs unchanged once shared. Configure its confirmed URLs under `projectLinks[slug]` using `repository` and/or `demo`. For an approved screenshot add an optimised image in `public/images/` and configure `image: { path: 'images/file.webp', alt: 'A description of what the screenshot shows' }`. Add matching technology names to the project or role before adding a skill to a group. The production build validates IDs, evidence coverage, link schemes and configured local assets.
-
-## Behaviour and privacy
-
-The assistant searches the same structured content used by the site. It combines common question patterns with matching against project and technology terms, and attaches portfolio sources. It runs locally and keeps the latest 20 questions in session storage, if available. Clearing a conversation removes those questions. Broader questions outside the portfolio return a fallback. The assistant has no inference endpoint. Initial assets and lazily opened chunks are served by the same static host. The site does not install a service worker, so a feature opened for the first time may still need its local chunk to be fetched.
-
-Theme defaults to the operating system preference, with the visitor’s choice saved locally. The small head script applies it before initial rendering. Reduced motion disables smooth scrolling and nonessential animation. The résumé dialog shows the document immediately and offers a career summary, an accessible native PDF view, and download of the same original file.
-
-The public PDF is the owner’s original résumé, with the contact details and dates as supplied. The website uses the brief’s current-role positioning and August 2025 MSc start date. The PDF lists December 2026 as the internship end date and September 2025 as the MSc start. JAiD Solutions is shown with a confirmed start date. Some project ownership splits are unspecified. The site describes the work without assigning sole credit where the source is unclear.
-
-Optional owner fields still open are the canonical production URL for manual builds, live project URLs and repositories, the company website, approved screenshots and availability. Obtain publishing permission before adding employer materials. Medical projects are research exhibits, and the document demonstration uses fictional records with scripted responses.
+Edit [projects.ts](src/content/projects.ts) for case studies and [profile.ts](src/content/profile.ts) for verified links and résumé settings. Keep existing project slugs stable to preserve shared links. Add approved images under `public/images/` and configure the image path and alternative text in the project entry.
