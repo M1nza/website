@@ -116,7 +116,7 @@
   },
   "website": {
     "branch": "main",
-    "readmeSha": "e12a2168c47915bbc261e8316137d788e1857182",
+    "readmeSha": "1b90fe4280bf9603b4483b3c71f1ddb48f77c882",
     "description": "React and TypeScript AI engineering portfolio with a searchable project catalogue, static pre-rendering and browser-based Q&A.",
     "paths": [
       "src/prerender.tsx",

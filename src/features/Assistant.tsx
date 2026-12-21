@@ -3,24 +3,39 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { answerQuestion, prompts, type Answer } from './answers';
 import { caseLink } from './navigation';
 
-type Exchange = { question: string; answer: Answer };
+type Question = { text: string; pageProjectId?: string; contextProjectId?: string };
+type Exchange = { question: Question; answer: Answer };
 const key = 'minza-assistant-questions';
 
 function loadHistory(): Exchange[] {
   try {
     const entries: unknown = JSON.parse(sessionStorage.getItem(key) ?? '[]');
-    return Array.isArray(entries)
-      ? entries
-          .filter((item): item is string => typeof item === 'string')
-          .slice(-20)
-          .map((question) => ({ question, answer: answerQuestion(question) }))
-      : [];
+    if (!Array.isArray(entries)) return [];
+    return entries.slice(-20).flatMap((entry): Exchange[] => {
+      const saved = typeof entry === 'string' ? { text: entry } : entry;
+      if (typeof saved?.text !== 'string') return [];
+      const question: Question = {
+        text: saved.text,
+        pageProjectId: typeof saved.pageProjectId === 'string' ? saved.pageProjectId : undefined,
+        contextProjectId:
+          typeof saved.contextProjectId === 'string' ? saved.contextProjectId : undefined,
+      };
+      return [{ question, answer: answerQuestion(question.text, question.contextProjectId) }];
+    });
   } catch {
     return [];
   }
 }
 
-export function Assistant({ onFollow, homeBase = '' }: { onFollow: () => void; homeBase?: string }) {
+export function Assistant({
+  onFollow,
+  homeBase = '',
+  projectId,
+}: {
+  onFollow: () => void;
+  homeBase?: string;
+  projectId?: string;
+}) {
   const [history, setHistory] = useState(loadHistory);
   const [input, setInput] = useState('');
   const log = useRef<HTMLDivElement>(null);
@@ -40,10 +55,17 @@ export function Assistant({ onFollow, homeBase = '' }: { onFollow: () => void; h
   function ask(question: string) {
     const trimmed = question.trim();
     if (!trimmed) return;
-    setHistory((previous) => [
-      ...previous.slice(-19),
-      { question: trimmed, answer: answerQuestion(trimmed) },
-    ]);
+    setHistory((previous) => {
+      const last = previous.at(-1);
+      const topics = last?.answer.sources.filter((source) => source.projectId);
+      const samePage = last?.question.pageProjectId === projectId;
+      const contextProjectId = samePage && topics?.length === 1 ? topics[0].projectId : projectId;
+      const question: Question = { text: trimmed, pageProjectId: projectId, contextProjectId };
+      return [
+        ...previous.slice(-19),
+        { question, answer: answerQuestion(trimmed, contextProjectId) },
+      ];
+    });
     setInput('');
     field.current?.focus();
   }
@@ -75,9 +97,9 @@ export function Assistant({ onFollow, homeBase = '' }: { onFollow: () => void; h
           <div
             className="exchange"
             ref={index === history.length - 1 ? newest : undefined}
-            key={`${index}-${question}`}
+            key={`${index}-${question.text}`}
           >
-            <p className="user-question">{question}</p>
+            <p className="user-question">{question.text}</p>
             <div className="assistant-answer">
               <p>{answer.text}</p>
               <ul aria-label="Sources">

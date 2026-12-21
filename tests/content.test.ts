@@ -267,6 +267,49 @@ describe('Local assistant', () => {
     expect(answerQuestion('').sources[0].href).toBe('#catalogue');
   });
 
+  it.each([
+    [
+      'What was the test accuracy?',
+      'anemia-classification',
+      'XGBoost test accuracy: 99.89%',
+      'anemia-classification',
+    ],
+    [
+      'What was the test accuracy?',
+      'review-rating-classification',
+      '89,100 test reviews were unlabelled',
+      'review-rating-classification',
+    ],
+    [
+      'What was the validation accuracy?',
+      'anemia-classification',
+      'documented validation accuracy figure is unavailable',
+      'anemia-classification',
+    ],
+    [
+      'What was the calibrated SVM validation accuracy?',
+      'review-rating-classification',
+      '67.15%',
+      'review-rating-classification',
+    ],
+    [
+      'What was the dissertation ROC-AUC?',
+      'review-rating-classification',
+      '0.9312',
+      'cardiovascular-risk',
+    ],
+    [
+      'What was the test accuracy?',
+      'cardiovascular-risk',
+      'documented test accuracy figure is unavailable',
+      'cardiovascular-risk',
+    ],
+  ])('keeps project and split context for %s (%s)', (question, context, evidence, projectId) => {
+    const answer = answerQuestion(question, context);
+    expect(answer.text).toContain(evidence);
+    expect(answer.sources.find((source) => source.projectId)?.projectId).toBe(projectId);
+  });
+
   it('provides no private repository link in a professional case-study answer', () => {
     const answer = answerQuestion('Is Healthcare Agentic Intelligence on GitHub?');
     expect(answer.text).toContain('repository is private');

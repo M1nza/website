@@ -135,6 +135,7 @@ export function App({
             <Assistant
               onFollow={() => setAssistantOpen(false)}
               homeBase={staticProject ? homeUrl : ''}
+              projectId={project?.id}
             />
           </Suspense>
         </Dialog>

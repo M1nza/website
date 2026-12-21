@@ -36,7 +36,7 @@ const projectAliases: Record<string, RegExp> = {
   'healthcare-agentic-intelligence':
     /\b(?:healthcare agentic|agentic document|document (?:ai|system)|strongest project|hybrid retrieval|evidence verification)\b/,
   'cardiovascular-risk':
-    /\b(?:cardiovascular|dissertation|coronary artery|cad diagnosis|heart failure|roc.?auc|jaccard|calibrat\w*|flask dashboard)\b/,
+    /\b(?:cardiovascular|dissertation|coronary artery|cad diagnosis|heart failure|flask dashboard)\b/,
   'review-rating-classification':
     /\b(?:review rating|rating classification|customer reviews?|google maps|numpy lstm|(?:my|your|her|the) nlp project)\b/,
   'document-tracker':
@@ -69,6 +69,15 @@ const unknown: Answer = {
   ],
 };
 
+const accuracyQuestion = /\b(?:accuracy|accuracies|accurate)\b/;
+const resultQuestion =
+  /\b(?:accurac\w*|validation|metrics?|results?|auc|jaccard|calibrat\w*|benchmarks?|tests?|performance|how well)\b/;
+const limitationQuestion =
+  /\b(?:limits?|limitations?|reproduc\w*|caveats?|external validation|dashboard)\b/;
+const designQuestion =
+  /\b(?:implementation|architecture|workflow|verify|how (?:does|did) (?:it|this) work)\b/;
+const sourceQuestion = /\b(?:repository|repo|readme|source code|github link)\b/;
+
 function getProject(id: string) {
   return projects.find((project) => project.id === id)!;
 }
@@ -82,33 +91,45 @@ function metricsText(project: Project, groups = resultsFor(project.id)) {
     .join('\n\n');
 }
 
+function evaluationText(project: Project, query: string) {
+  const accuracy = accuracyQuestion.test(query);
+  const split = /\bvalidation\b/.test(query)
+    ? 'validation'
+    : /\btest\b/.test(query) &&
+        /\b(?:accurac\w*|results?|scores?|metrics?|performance|auc)\b/.test(query)
+      ? 'test'
+      : undefined;
+  if (project.id === 'review-rating-classification' && split === 'test' && accuracy) {
+    return 'The 89,100 test reviews were unlabelled, so the public checkout does not provide test accuracy. The 67.90% result is validation accuracy for the classical SVM and LightGBM blend.';
+  }
+  const groups = resultsFor(project.id)
+    .filter(({ kind }) => {
+      if (split === 'validation') return kind === 'historical validation';
+      if (split === 'test') return kind === 'historical held-out' || kind === 'historical functional';
+      return true;
+    })
+    .map((group) => ({
+      ...group,
+      metrics: accuracy
+        ? group.metrics.filter(({ label, context }) => accuracyQuestion.test(`${label} ${context}`))
+        : group.metrics,
+    }))
+    .filter(({ metrics }) => metrics.length);
+  if (groups.length) return metricsText(project, groups);
+
+  const outcome = studies[project.id].outcome;
+  if (!accuracy && !split) return outcome;
+  const requested = [split, accuracy ? 'accuracy' : 'result'].filter(Boolean).join(' ');
+  return `A documented ${requested} figure is unavailable for ${project.short}. ${outcome}`;
+}
+
 function projectAnswer(project: Project, query: string): Answer {
   const study = studies[project.id];
-  if (
-    project.id === 'review-rating-classification' &&
-    /\btest\b/.test(query) &&
-    /\baccuracy\b/.test(query)
-  ) {
-    return {
-      text: 'The 89,100 test reviews were unlabelled, so the public checkout does not provide test accuracy. The 67.90% result is validation accuracy for the classical SVM and LightGBM blend.',
-      sources: projectSources(project),
-    };
-  }
-  const results = resultsFor(project.id).filter(
-    ({ kind }) =>
-      project.id !== 'review-rating-classification' ||
-      !/\bvalidation\b/.test(query) ||
-      kind === 'historical validation',
-  );
-  const text = /\b(limits?|limitations?|reproduc\w*|caveats?|external validation|dashboard)\b/.test(
-    query,
-  )
+  const text = limitationQuestion.test(query)
     ? `${study.limits} ${study.reproduce}`
-    : /\b(accuracy|validation|metrics?|results?|auc|jaccard|calibrat\w*|benchmark|tests?)\b/.test(
-          query,
-        )
-      ? metricsText(project, results) || study.outcome
-      : /\b(how|implementation|architecture|verify|workflow)\b/.test(query)
+    : resultQuestion.test(query)
+      ? evaluationText(project, query)
+      : /\bhow\b/.test(query) || designQuestion.test(query)
         ? `${project.summary} ${study.methods[0].points[0]}`
         : `${project.summary} ${project.id === 'review-rating-classification' ? 'The classical SVM/LightGBM blend led the validation comparison. The NumPy LSTM was evaluated separately.' : study.outcome}`;
   return {
@@ -130,7 +151,7 @@ function listResults(items: Project[], label?: string): Answer {
   };
 }
 
-export function answerQuestion(question: string): Answer {
+export function answerQuestion(question: string, contextProjectId?: string): Answer {
   const query = normalise(question);
   if (!query) return unknown;
 
@@ -216,6 +237,20 @@ export function answerQuestion(question: string): Answer {
       sources: [{ label: 'About Minza', href: '#about' }],
     };
   }
+  const context = projects.find((project) => project.id === contextProjectId);
+  if (
+    context &&
+    (resultQuestion.test(query) ||
+      limitationQuestion.test(query) ||
+      designQuestion.test(query) ||
+      sourceQuestion.test(query))
+  ) {
+    return projectAnswer(context, query);
+  }
+
+  if (/\b(?:roc.?auc|jaccard|calibration|platt scaling)\b/.test(query))
+    return projectAnswer(getProject('cardiovascular-risk'), query);
+
   if (
     /\b(?:github|repositories|repository|source code)\b/.test(query) &&
     !/\b(?:for|uses?|with)\b/.test(query)
@@ -231,7 +266,7 @@ export function answerQuestion(question: string): Answer {
 
   if (/\bvalidation accuracy\b/.test(query))
     return projectAnswer(getProject('review-rating-classification'), query);
-  if (/\b(?:accuracy|results?|test scores?|model performance)\b/.test(query)) {
+  if (accuracyQuestion.test(query) || /\b(?:results?|test scores?|model performance)\b/.test(query)) {
     const cardio = getProject('cardiovascular-risk');
     const review = getProject('review-rating-classification');
     if (/\bmachine learning results\b/.test(query)) {

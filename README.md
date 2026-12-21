@@ -44,12 +44,12 @@ Keep project IDs stable. Public entries reference a single reviewed repository r
 
 Run `npm run review:repositories` for an optional public GitHub check. It reports inventory, metadata, README or evidence path changes for review without writing to project content. Confirm a change against the implementation before updating the snapshot or case study. The site, production build and local content tests use the checked-in snapshot and require no GitHub API access.
 
-The assistant searches the same local catalogue, studies and results. It constructs answers with rules, supplies source links and stores up to 20 recent questions in session storage. It has no inference endpoint.
+The assistant searches the same local catalogue, studies and results. It constructs answers with rules, supplies source links and uses the open case study or the latest project discussed to interpret follow-up questions. It stores up to 20 recent questions and their project context in session storage.
 
 ## GitHub Pages
 
 The [Pages workflow](.github/workflows/pages.yml) validates and deploys only `dist/`. Vite builds and hydrates React. The build pre-renders the homepage and a static page for every case study under `projects/<id>/`, with per-page metadata and sitemap entries.
 
-Legacy routes such as `#project/cardiovascular-risk` still open the same cases and support Back and Forward. Because URL fragments are handled in the browser, crawlers and social previews see homepage metadata for legacy links. The case study’s **Copy project link** control uses its canonical static page. Both route forms work on GitHub Pages without server rewrites.
+Legacy routes such as `#project/cardiovascular-risk` still open the same cases and support Back and Forward. Because URL fragments are handled in the browser, crawlers and social previews see homepage metadata for legacy links. The case study’s **Copy project link** control uses its canonical static page, where section links have their own shareable fragments. Both route forms work on GitHub Pages without server rewrites.
 
 For a local project-site build, set `PORTFOLIO_BASE=/website/` before running `npm run build`. The workflow provides `PORTFOLIO_BASE` and `PORTFOLIO_SITE_URL` from Pages. Run `npm run preview` and open the printed project-site URL. The portfolio uses the same deployment at [m1nza.github.io/website](https://m1nza.github.io/website/).

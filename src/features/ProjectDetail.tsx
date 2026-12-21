@@ -301,7 +301,7 @@ export function ProjectDetail({
               <a
                 key={id}
                 href={`${standalone ? '' : projectPageUrl(project.id)}#case-${id}`}
-                onClick={(event) => jumpToSection(event, `case-${id}`)}
+                onClick={standalone ? undefined : (event) => jumpToSection(event, `case-${id}`)}
               >
                 {label}
               </a>

@@ -227,6 +227,24 @@ test('jumps to technical evidence and copies a case-study URL', async ({ page, c
   );
 });
 
+test('links to specific standalone case-study sections and supports browser history', async ({
+  page,
+}) => {
+  await page.goto('./projects/cardiovascular-risk/');
+  const nav = page.getByRole('navigation', { name: 'Case study sections' });
+  const evidence = nav.getByRole('link', { name: 'Technical evidence' });
+  await evidence.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/projects\/cardiovascular-risk\/#case-evidence$/);
+  await expect(page.locator('#case-evidence')).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/projects\/cardiovascular-risk\/$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/#case-evidence$/);
+  await page.reload();
+  await expect(page.locator('#case-evidence > h2')).toBeInViewport();
+});
+
 test('displays historically qualified metrics with readable chart labels', async ({ page }) => {
   const results = page.locator('#case-results');
   await page.goto('./#project/review-rating-classification');
@@ -315,6 +333,40 @@ test('answers questions with verified case and GitHub links and retains or clear
     .getByRole('link', { name: 'Customer Review Rating Classification', exact: true })
     .click();
   await expect(heading(page)).toContainText('Customer Review Rating Classification');
+});
+
+test('answers follow-ups using the case or recently named project and restores that context', async ({
+  page,
+}) => {
+  await page.goto('./projects/anemia-classification/');
+  await page.evaluate(() => {
+    sessionStorage.setItem('minza-assistant-questions', JSON.stringify(['Where is her resume?']));
+  });
+  await launch(page).click();
+  const dialog = assistant(page);
+  const input = dialog.getByRole('textbox', { name: 'Ask about the portfolio' });
+  const latest = dialog.locator('.assistant-answer').last();
+  async function ask(question: string) {
+    await input.fill(question);
+    await input.press('Enter');
+  }
+  await expect(dialog.getByText('Where is her resume?')).toBeVisible();
+  await ask('What was the test accuracy?');
+  await expect(latest).toContainText('XGBoost test accuracy: 99.89%');
+  await ask('Show me your NLP project.');
+  await expect(latest.getByRole('link', { name: /Customer Review.* on GitHub/ })).toBeVisible();
+  await ask('What was the test accuracy?');
+  await expect(latest).toContainText('89,100 test reviews were unlabelled');
+  await page.reload();
+  await launch(page).click();
+  await expect(latest).toContainText('89,100 test reviews were unlabelled');
+  await page.goto('./projects/cardiovascular-risk/');
+  await launch(page).click();
+  await ask('What was the test accuracy?');
+  await expect(latest).toContainText('documented test accuracy figure is unavailable');
+  await expect(
+    latest.getByRole('link', { name: /Cardiovascular Risk Prediction on GitHub/ }),
+  ).toBeVisible();
 });
 
 test('preserves persisted themes, résumé actions and professional contact URLs', async ({
